@@ -1,11 +1,14 @@
 /** Under the search results: find what you do not have and put it on your server. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { Song } from '@/api/subsonic';
 import Icon from '@/components/Icon';
 import { useT } from '@/i18n';
 import { formatDuration } from '@/lib/format';
 import { type Candidate, getSong, searchMissing } from '@/lib/getMusic';
+import { askToPlay, setLike, songInLibrary } from '@/lib/playMissing';
+import { usePlayerStore } from '@/store/player';
 import { useSettings } from '@/store/settings';
 import { useToast } from '@/store/toast';
 import { fontSize, spacing, useTheme } from '@/theme';
@@ -16,11 +19,17 @@ export function GetMusic({ query }: { query: string }) {
   const colors = useTheme();
   const t = useT();
   const on = useSettings((s) => s.getMusic && s.helperUrl.trim().length > 0);
+  const direct = useSettings((s) => s.playMissing);
   const toast = useToast((s) => s.show);
   const [asked, setAsked] = useState('');
   const [results, setResults] = useState<Candidate[] | null>(null);
   const [problem, setProblem] = useState('');
   const [states, setStates] = useState<Record<string, State>>({});
+  // Hearts pressed here, which wait for the download when there is no song yet.
+  const [liked, setLiked] = useState<Record<string, boolean>>({});
+  const wanted = useRef<Record<string, boolean>>({});
+  const plays = useRef<Record<string, (song: Song) => boolean>>({});
+  const songs = useRef<Record<string, Song>>({});
   if (!on || query.length < 2) return null;
 
   const search = async () => {
@@ -38,11 +47,74 @@ export function GetMusic({ query }: { query: string }) {
     }
   };
 
+  const like = (c: Candidate, value: boolean) => {
+    wanted.current[c.id] = value;
+    setLiked((s) => ({ ...s, [c.id]: value }));
+  };
+
+  const saveLike = async (c: Candidate, song: Song, value: boolean) => {
+    like(c, value);
+    const saved = await setLike(song, value);
+    if (!saved) like(c, !value);
+    toast(!saved ? t("Couldn't complete the action") : value ? t('Added to favorites') : t('Removed from favorites'));
+  };
+
+  /** The song is in the library: do what was asked for while it was not. */
+  const arrived = async (c: Candidate, song: Song) => {
+    songs.current[c.id] = song;
+    const play = plays.current[c.id];
+    delete plays.current[c.id];
+    if (play && !play(song)) toast(t('“{name}” is ready to play.', { name: c.name }));
+    if (wanted.current[c.id]) await saveLike(c, song, true);
+    return !!play;
+  };
+
   const get = async (c: Candidate) => {
+    const q = asked;
     setStates((s) => ({ ...s, [c.id]: 'busy' }));
     const ok = await getSong(c.id).catch(() => false);
+    if (!ok) {
+      delete plays.current[c.id];
+      like(c, false);
+    }
+    const song = ok && direct ? await songInLibrary(c, q) : null;
     setStates((s) => ({ ...s, [c.id]: ok ? 'done' : 'failed' }));
+    if (song && (await arrived(c, song))) return;
+    if (ok && direct && !song) {
+      delete plays.current[c.id];
+      like(c, false);
+      toast(t('“{name}” is on your server. It shows up after the next library scan.', { name: c.name }));
+      return;
+    }
     toast(ok ? t('“{name}” is on your server.', { name: c.name }) : t("Couldn't get “{name}”. Try another result.", { name: c.name }));
+  };
+
+  /** The downloaded song, looked for again if the scan had not found it before. */
+  const ready = async (c: Candidate) => {
+    const song = songs.current[c.id] ?? (await songInLibrary(c, asked, 0));
+    if (song) songs.current[c.id] = song;
+    else toast(t('“{name}” is on your server. It shows up after the next library scan.', { name: c.name }));
+    return song;
+  };
+
+  const pressPlay = async (c: Candidate) => {
+    if (states[c.id] === 'done') {
+      const song = await ready(c);
+      if (song) usePlayerStore.getState().playNow(song);
+      return;
+    }
+    plays.current[c.id] = askToPlay();
+    if (states[c.id] !== 'busy') await get(c);
+  };
+
+  const pressHeart = async (c: Candidate) => {
+    if (states[c.id] === 'done') {
+      const song = await ready(c);
+      if (song) await saveLike(c, song, !liked[c.id]);
+      return;
+    }
+    like(c, !liked[c.id]);
+    if (states[c.id] !== 'busy' && !liked[c.id]) await get(c);
   };
 
   // An answer for what is no longer typed is not shown.
@@ -63,7 +135,12 @@ export function GetMusic({ query }: { query: string }) {
       {current
         ? results?.map((c) => (
             <View key={c.id} style={styles.row}>
-              <View style={styles.grow}>
+              <Pressable
+                accessibilityRole={direct ? 'button' : undefined}
+                disabled={!direct}
+                onPress={() => void pressPlay(c)}
+                style={styles.grow}
+              >
                 <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
                   {c.name}
                 </Text>
@@ -72,7 +149,17 @@ export function GetMusic({ query }: { query: string }) {
                     .filter(Boolean)
                     .join(' · ')}
                 </Text>
-              </View>
+              </Pressable>
+              {direct ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={liked[c.id] ? t('Remove from favorites') : t('Add to favorites')}
+                  hitSlop={10}
+                  onPress={() => void pressHeart(c)}
+                >
+                  <Icon name={liked[c.id] ? 'heart' : 'heart-outline'} size={22} color={liked[c.id] ? colors.accent : colors.text} />
+                </Pressable>
+              ) : null}
               {states[c.id] === 'busy' ? (
                 <ActivityIndicator color={colors.accent} />
               ) : states[c.id] === 'done' ? (

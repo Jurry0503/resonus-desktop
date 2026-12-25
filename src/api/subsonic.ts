@@ -167,6 +167,8 @@ export interface Song {
   explicitStatus?: string;
   /** File format (mp3, flac, aac…). */
   suffix?: string;
+  /** Size of the file on the server, in bytes. */
+  size?: number;
   /** Bitrate in kbps. */
   bitRate?: number;
   /** Bitrate (kbps) at which Resonus transcoded on DOWNLOAD, if applicable.

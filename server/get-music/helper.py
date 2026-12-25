@@ -32,6 +32,11 @@ MAX_DEVICES = 10
 AUDIO = ('flac', 'mp3', 'm4a', 'opus', 'ogg')
 MAX_RESULTS = 8
 WAIT_SECONDS = 1800
+# slskd ends a search this long after its last answer. Its docs say seconds, but
+# it hands the number to a library that reads milliseconds.
+SEARCH_TIMEOUT_MS = 8000
+# A popular search keeps getting answers, so it is stopped after this long.
+SEARCH_SECONDS = 20
 # A login that keeps failing waits, and nobody can pile up work without end.
 MAX_FAILS = 10
 FAIL_WINDOW = 300
@@ -55,16 +60,16 @@ def blocked(address):
     return len(fails[address]) >= MAX_FAILS
 
 
-def call(url, data=None, headers=None):
-    request = urllib.request.Request(url, data=data, headers=headers or {})
+def call(url, data=None, headers=None, method=None):
+    request = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
     with urllib.request.urlopen(request, timeout=30) as answer:
         body = answer.read()
     return json.loads(body) if body else None
 
 
-def slskd(path, body=None):
+def slskd(path, body=None, method=None):
     headers = {'X-API-Key': SLSKD_API_KEY, 'Content-Type': 'application/json'}
-    return call(f'{SLSKD_URL}/api/v0{path}', None if body is None else json.dumps(body).encode(), headers)
+    return call(f'{SLSKD_URL}/api/v0{path}', None if body is None else json.dumps(body).encode(), headers, method)
 
 
 def navidrome(view, login):
@@ -154,13 +159,21 @@ def rank(responses, query):
     return out[:MAX_RESULTS]
 
 
+def finished(search_id, seconds):
+    for _ in range(seconds):
+        time.sleep(1)
+        if slskd(f'/searches/{search_id}').get('isComplete'):
+            return True
+    return False
+
+
 def search(query):
     wanted = str(uuid.uuid4())
-    slskd('/searches', {'id': wanted, 'searchText': query, 'searchTimeout': 8})
-    for _ in range(40):
-        time.sleep(1)
-        if slskd(f'/searches/{wanted}').get('isComplete'):
-            break
+    slskd('/searches', {'id': wanted, 'searchText': query, 'searchTimeout': SEARCH_TIMEOUT_MS})
+    if not finished(wanted, SEARCH_SECONDS):
+        # slskd only hands over what it found once a search has ended.
+        slskd(f'/searches/{wanted}', method='PUT')
+        finished(wanted, 5)
     results = []
     for c in rank(slskd(f'/searches/{wanted}/responses'), query):
         key = uuid.uuid4().hex

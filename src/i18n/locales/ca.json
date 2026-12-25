@@ -1135,5 +1135,9 @@
   "Jams need a Navidrome server and a connection": "Els Jams necessiten un servidor Navidrome i connexió",
   "There is no Jam with that code on this server": "No hi ha cap Jam amb aquest codi en aquest servidor",
   "Couldn't join the Jam": "No s'ha pogut entrar al Jam",
-  "Couldn't hand over the Jam": "No s'ha pogut cedir el comandament del Jam"
+  "Couldn't hand over the Jam": "No s'ha pogut cedir el comandament del Jam",
+  "Play and like missing songs": "Reprodueix i marca cançons que falten",
+  "Tap a song you don’t have to download and play it, or tap its heart to like it.": "Toca una cançó que no tens per baixar-la i reproduir-la, o toca el cor per afegir-la a preferits.",
+  "“{name}” is on your server. It shows up after the next library scan.": "“{name}” és al teu servidor. Apareixerà després del pròxim escaneig de la biblioteca.",
+  "“{name}” is ready to play.": "“{name}” està a punt per reproduir."
 }

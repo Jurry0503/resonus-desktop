@@ -165,6 +165,8 @@ Also under **Other servers**, each with its own switch:
 - **Get missing music** (off by default): search Soulseek from the app and have
   your server download the song. Needs a small
   [helper beside your server](../server/get-music/README.md).
+- **Play and like missing songs** (off by default, under Get missing music): tap
+  a result to play it as soon as it is in your library, or its heart to like it.
 - **Sync between devices** (off by default): listening stats, smart playlists
   and what the DJ learned, the same on your phone and computer. Needs the
   [helper beside your server](../server/get-music/README.md).
