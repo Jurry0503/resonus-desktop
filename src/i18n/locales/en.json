@@ -1267,5 +1267,6 @@
   "Play and like missing songs": "Play and like missing songs",
   "Tap a song you don’t have to download and play it, or tap its heart to like it.": "Tap a song you don’t have to download and play it, or tap its heart to like it.",
   "“{name}” is on your server. It shows up after the next library scan.": "“{name}” is on your server. It shows up after the next library scan.",
-  "“{name}” is ready to play.": "“{name}” is ready to play."
+  "“{name}” plays next.": "“{name}” plays next.",
+  "“{name}” is on your server. It plays once your library has it.": "“{name}” is on your server. It plays once your library has it."
 }

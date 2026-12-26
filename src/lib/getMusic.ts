@@ -38,9 +38,16 @@ export const searchMissing = (q: string) =>
 /** Starts a download and resolves once it is in the library, true when it got there. */
 export async function getSong(id: string): Promise<boolean> {
   const { job } = await askHelper<{ job: string }>('/download', { id });
+  let misses = 0;
   for (;;) {
-    await new Promise((r) => setTimeout(r, 5000));
-    const { state } = await askHelper<{ state: string }>('/status', { job });
-    if (state !== 'downloading') return state === 'done';
+    await new Promise((r) => setTimeout(r, 3000));
+    try {
+      const { state } = await askHelper<{ state: string }>('/status', { job });
+      if (state !== 'downloading') return state === 'done';
+      misses = 0;
+    } catch (e) {
+      // The download goes on without us: a dropped connection is not its end.
+      if (++misses > 40) throw e;
+    }
   }
 }

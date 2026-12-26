@@ -1139,5 +1139,6 @@
   "Play and like missing songs": "Reprodueix i marca cançons que falten",
   "Tap a song you don’t have to download and play it, or tap its heart to like it.": "Toca una cançó que no tens per baixar-la i reproduir-la, o toca el cor per afegir-la a preferits.",
   "“{name}” is on your server. It shows up after the next library scan.": "“{name}” és al teu servidor. Apareixerà després del pròxim escaneig de la biblioteca.",
-  "“{name}” is ready to play.": "“{name}” està a punt per reproduir."
+  "“{name}” plays next.": "“{name}” sona a continuació.",
+  "“{name}” is on your server. It plays once your library has it.": "“{name}” és al teu servidor. Sonarà quan aparegui a la teva biblioteca."
 }

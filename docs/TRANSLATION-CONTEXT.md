@@ -5,7 +5,7 @@
      `src/i18n/context.jsonc`, and where a string shows up is read off the
      code, so both are fixed at the source and this page follows. -->
 
-Every string the app can show, under the screen it shows up on. 1269 of them.
+Every string the app can show, under the screen it shows up on. 1270 of them.
 The second column is only filled in where the English is ambiguous on its own
 If one tripped you up and the column is empty, that is worth telling us, and
 the answer goes into `src/i18n/context.jsonc` where the next translator of the
@@ -779,8 +779,9 @@ you are actually typing into, which is easier than reading it here.
 | String | What it is |
 | --- | --- |
 | `“{name}” is on your server.` |  |
+| `“{name}” is on your server. It plays once your library has it.` |  |
 | `“{name}” is on your server. It shows up after the next library scan.` |  |
-| `“{name}” is ready to play.` |  |
+| `“{name}” plays next.` |  |
 | `All` | Search filter chip: every kind of result (songs, artists, albums…) |
 | `All libraries` |  |
 | `Artists` | A heading over a list of them, never a count |

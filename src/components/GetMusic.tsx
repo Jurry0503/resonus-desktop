@@ -7,7 +7,7 @@ import Icon from '@/components/Icon';
 import { useT } from '@/i18n';
 import { formatDuration } from '@/lib/format';
 import { type Candidate, getSong, searchMissing } from '@/lib/getMusic';
-import { askToPlay, setLike, songInLibrary } from '@/lib/playMissing';
+import { askToPlay, setLike, songInLibrary, waitForSong } from '@/lib/playMissing';
 import { usePlayerStore } from '@/store/player';
 import { useSettings } from '@/store/settings';
 import { useToast } from '@/store/toast';
@@ -30,6 +30,7 @@ export function GetMusic({ query }: { query: string }) {
   const wanted = useRef<Record<string, boolean>>({});
   const plays = useRef<Record<string, (song: Song) => boolean>>({});
   const songs = useRef<Record<string, Song>>({});
+  const waiting = useRef<Record<string, boolean>>({});
   if (!on || query.length < 2) return null;
 
   const search = async () => {
@@ -64,7 +65,7 @@ export function GetMusic({ query }: { query: string }) {
     songs.current[c.id] = song;
     const play = plays.current[c.id];
     delete plays.current[c.id];
-    if (play && !play(song)) toast(t('“{name}” is ready to play.', { name: c.name }));
+    if (play && !play(song)) toast(t('“{name}” plays next.', { name: c.name }));
     if (wanted.current[c.id]) await saveLike(c, song, true);
     return !!play;
   };
@@ -77,30 +78,51 @@ export function GetMusic({ query }: { query: string }) {
       delete plays.current[c.id];
       like(c, false);
     }
-    const song = ok && direct ? await songInLibrary(c, q) : null;
+    if (ok && direct) return waitFor(c, q);
     setStates((s) => ({ ...s, [c.id]: ok ? 'done' : 'failed' }));
-    if (song && (await arrived(c, song))) return;
-    if (ok && direct && !song) {
-      delete plays.current[c.id];
-      like(c, false);
-      toast(t('“{name}” is on your server. It shows up after the next library scan.', { name: c.name }));
-      return;
-    }
     toast(ok ? t('“{name}” is on your server.', { name: c.name }) : t("Couldn't get “{name}”. Try another result.", { name: c.name }));
   };
 
+  /** Downloaded: once the library has it, plays and likes it if that was asked for. */
+  const waitFor = async (c: Candidate, q: string) => {
+    if (waiting.current[c.id]) return tellWaiting(c);
+    waiting.current[c.id] = true;
+    const song = await waitForSong(c, q, () => {
+      setStates((s) => ({ ...s, [c.id]: 'done' }));
+      tellWaiting(c);
+    });
+    waiting.current[c.id] = false;
+    setStates((s) => ({ ...s, [c.id]: 'done' }));
+    if (!song) {
+      delete plays.current[c.id];
+      like(c, false);
+    } else if (!(await arrived(c, song))) {
+      toast(t('“{name}” is on your server.', { name: c.name }));
+    }
+  };
+
+  const tellWaiting = (c: Candidate) =>
+    toast(
+      plays.current[c.id]
+        ? t('“{name}” is on your server. It plays once your library has it.', { name: c.name })
+        : t('“{name}” is on your server. It shows up after the next library scan.', { name: c.name }),
+    );
+
   /** The downloaded song, looked for again if the scan had not found it before. */
   const ready = async (c: Candidate) => {
-    const song = songs.current[c.id] ?? (await songInLibrary(c, asked, 0));
+    const song = songs.current[c.id] ?? (await songInLibrary(c, asked));
     if (song) songs.current[c.id] = song;
-    else toast(t('“{name}” is on your server. It shows up after the next library scan.', { name: c.name }));
     return song;
   };
 
   const pressPlay = async (c: Candidate) => {
     if (states[c.id] === 'done') {
       const song = await ready(c);
-      if (song) usePlayerStore.getState().playNow(song);
+      if (song && !waiting.current[c.id]) usePlayerStore.getState().playNow(song);
+      else {
+        plays.current[c.id] = askToPlay();
+        await waitFor(c, asked);
+      }
       return;
     }
     plays.current[c.id] = askToPlay();
@@ -110,7 +132,11 @@ export function GetMusic({ query }: { query: string }) {
   const pressHeart = async (c: Candidate) => {
     if (states[c.id] === 'done') {
       const song = await ready(c);
-      if (song) await saveLike(c, song, !liked[c.id]);
+      if (song && !waiting.current[c.id]) await saveLike(c, song, !liked[c.id]);
+      else {
+        like(c, !liked[c.id]);
+        await waitFor(c, asked);
+      }
       return;
     }
     like(c, !liked[c.id]);

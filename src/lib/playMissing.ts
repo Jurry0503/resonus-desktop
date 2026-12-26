@@ -9,37 +9,58 @@ import type { Candidate } from '@/lib/getMusic';
 import { findFile, libraryQueries } from '@/lib/getMusicMatch';
 import { currentSong, usePlayerStore } from '@/store/player';
 
-/** The downloaded song as the server lists it, once its scan has found it. */
-export async function songInLibrary(c: Candidate, asked: string, waitMs = 90_000): Promise<Song | null> {
-  const end = Date.now() + waitMs;
+/** The downloaded song as the server lists it, or null when its scan has not found it yet. */
+export async function songInLibrary(c: Candidate, asked: string): Promise<Song | null> {
+  for (const q of libraryQueries(c, asked)) {
+    const song = findFile(await searchSongs(q, 100).catch(() => []), c);
+    if (song) return song;
+  }
+  return null;
+}
+
+/** A scan normally takes seconds; past this it is worth saying what the wait is for. */
+const SLOW_MS = 90_000;
+/** Without an admin to start a scan it is Navidrome's own turn, which can take long. */
+const GIVE_UP_MS = 12 * 3600_000;
+
+/** Waits for the song to be in the library. `slow` is called once if that takes a while. */
+export async function waitForSong(c: Candidate, asked: string, slow: () => void): Promise<Song | null> {
+  const start = Date.now();
+  let told = false;
   for (;;) {
-    for (const q of libraryQueries(c, asked)) {
-      const song = findFile(await searchSongs(q, 100).catch(() => []), c);
-      if (song) return song;
+    const song = await songInLibrary(c, asked);
+    if (song) return song;
+    const waited = Date.now() - start;
+    if (waited > GIVE_UP_MS) return null;
+    if (waited > SLOW_MS && !told) {
+      told = true;
+      slow();
     }
-    if (Date.now() >= end) return null;
-    await new Promise((r) => setTimeout(r, 3000));
+    await new Promise((r) => setTimeout(r, told ? 20_000 : 2000));
   }
 }
 
-/** Longer than this after the tap, a song starting by itself is a surprise. */
-const PLAY_WITHIN_MS = 120_000;
 let lastAsk = 0;
 
 /**
- * Asks to play a song that is still downloading. What comes back plays it, and
- * says false, leaving the music alone, when the moment has passed: another one
- * was asked for since, something else was put on, or it took too long.
+ * Asks to play a song that is still downloading; what comes back plays it. It
+ * always plays: at once, or as the next song (and then says false) when another
+ * list was put on or another missing song was asked for since, so that neither
+ * is cut off.
  */
 export function askToPlay(): (song: Song) => boolean {
   const ask = ++lastAsk;
-  const at = Date.now();
-  const before = new Set(usePlayerStore.getState().queue.map((s) => s.id));
+  const before = currentSong(usePlayerStore.getState());
   return (song) => {
-    const now = currentSong(usePlayerStore.getState());
-    if (ask !== lastAsk || Date.now() - at > PLAY_WITHIN_MS || (now && !before.has(now.id))) return false;
-    usePlayerStore.getState().playNow(song);
-    return true;
+    const player = usePlayerStore.getState();
+    // The queue moving on by itself keeps what was playing; a new list does not.
+    const same = before ? player.queue.some((s) => s.id === before.id) : player.queue.length === 0;
+    if (player.queue.length === 0 || !player.isPlaying || (ask === lastAsk && same)) {
+      player.playNow(song);
+      return true;
+    }
+    player.playNext(song);
+    return false;
   };
 }
 
