@@ -21,7 +21,7 @@ import { PILL_MARGIN, TAB_BAR_HEIGHT, TAB_BAR_HEIGHT_COMPACT } from '@/theme';
 const NO_BAR = ['player', 'queue', 'lyrics', 'share-card', 'favorites-add', 'login'];
 
 /** Screens that cover the MiniPlayer. `GlobalMiniPlayer` fades it out on these. */
-export const NO_MINI_PLAYER = ['player', 'queue', 'lyrics', 'share-card', 'favorites-add'];
+export const NO_MINI_PLAYER = ['player', 'queue', 'lyrics', 'share-card', 'favorites-add', 'alarm'];
 
 /**
  * Screens below the root that take neither, named by their whole path: the

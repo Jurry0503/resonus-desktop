@@ -5,7 +5,7 @@
      `src/i18n/context.jsonc`, and where a string shows up is read off the
      code, so both are fixed at the source and this page follows. -->
 
-Every string the app can show, under the screen it shows up on. 1310 of them.
+Every string the app can show, under the screen it shows up on. 1327 of them.
 The second column is only filled in where the English is ambiguous on its own.
 If one tripped you up and the column is empty, that is worth telling us, and
 the answer goes into `src/i18n/context.jsonc` where the next translator of the
@@ -21,6 +21,15 @@ you are actually typing into, which is easier than reading it here.
 | --- | --- |
 | `Go to Home` | Button on the page shown for a link that leads nowhere. Home is the app's first tab |
 | `This screen does not exist.` |  |
+
+## Alarm
+
+| String | What it is |
+| --- | --- |
+| `Continue listening` | Shortcut on the app's launcher icon (long press): resumes the last queue. Short: launchers cut long labels |
+| `Keep listening` |  |
+| `Shuffle favorites` | Shortcut on the app's launcher icon (long press). Short: launchers cut long labels |
+| `The music couldn't start.` |  |
 
 ## Album
 
@@ -912,6 +921,27 @@ you are actually typing into, which is easier than reading it here.
 | `Waiting for Wi-Fi` |  |
 | `What you download shows up here until it finishes.` |  |
 
+## Settings › Alarm
+
+| String | What it is |
+| --- | --- |
+| `Allow notifications so the alarm can ring.` |  |
+| `Days` |  |
+| `Every day` | One of the values of “Days” |
+| `Gets louder over` |  |
+| `Hour` |  |
+| `Lock your phone now.` |  |
+| `Minute` |  |
+| `Music` | The name given to the server's folder when it does not have one of its own, browsing by folder |
+| `Next: {when}` |  |
+| `Phone volume` |  |
+| `Random songs` | A section of Home: songs picked at random from the library |
+| `Try it in 10 seconds` |  |
+| `Wake-up alarm` |  |
+| `Weekdays` | One of the values of “Days” |
+| `Weekends` | One of the values of “Days” |
+| `Your phone's alarm sound rings until the music starts. If the screen is on, tap the notification.` |  |
+
 ## Settings › Cache
 
 | String | What it is |
@@ -1076,6 +1106,8 @@ you are actually typing into, which is easier than reading it here.
 | `Other servers` |  |
 | `Playlists made from rules` | The line under “Smart playlists”, explaining it |
 | `Smart playlists` |  |
+| `Wake to your music` | The line under “Wake-up alarm”, explaining it |
+| `Wake-up alarm` |  |
 | `Your top songs and artists, counted on this device` | The line under “Listening stats”, explaining it |
 
 ## Settings › General

@@ -1,0 +1,8 @@
+appId: com.juananzzz.resonus
+---
+- extendedWaitUntil:
+    visible: "Stop"
+    timeout: 30000
+- assertNotVisible: "Something went wrong"
+- takeScreenshot: alarm
+- tapOn: "Stop"

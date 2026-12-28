@@ -1,0 +1,6 @@
+# Sets the wake-up alarm to ring in a few seconds (Settings › Wake-up alarm).
+appId: com.juananzzz.resonus
+---
+- scrollUntilVisible:
+    element: "Try it in 10 seconds"
+- tapOn: "Try it in 10 seconds"

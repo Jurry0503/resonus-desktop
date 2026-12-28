@@ -1308,5 +1308,22 @@
   "Tap a song you don’t have to download and play it, or tap its heart to like it.": "Tap a song you don’t have to download and play it, or tap its heart to like it.",
   "“{name}” is on your server. It shows up after the next library scan.": "“{name}” is on your server. It shows up after the next library scan.",
   "“{name}” plays next.": "“{name}” plays next.",
-  "“{name}” is on your server. It plays once your library has it.": "“{name}” is on your server. It plays once your library has it."
+  "“{name}” is on your server. It plays once your library has it.": "“{name}” is on your server. It plays once your library has it.",
+  "The music couldn't start.": "The music couldn't start.",
+  "Keep listening": "Keep listening",
+  "Allow notifications so the alarm can ring.": "Allow notifications so the alarm can ring.",
+  "Wake-up alarm": "Wake-up alarm",
+  "Next: {when}": "Next: {when}",
+  "Hour": "Hour",
+  "Minute": "Minute",
+  "Days": "Days",
+  "Every day": "Every day",
+  "Weekdays": "Weekdays",
+  "Weekends": "Weekends",
+  "Gets louder over": "Gets louder over",
+  "Phone volume": "Phone volume",
+  "Try it in 10 seconds": "Try it in 10 seconds",
+  "Lock your phone now.": "Lock your phone now.",
+  "Your phone's alarm sound rings until the music starts. If the screen is on, tap the notification.": "Your phone's alarm sound rings until the music starts. If the screen is on, tap the notification.",
+  "Wake to your music": "Wake to your music"
 }

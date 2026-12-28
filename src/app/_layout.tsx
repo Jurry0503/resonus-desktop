@@ -78,7 +78,7 @@ import { colors, themeMode, useTheme } from '@/theme';
 installAppFont();
 
 /** Screens that are a picture or a colour of their own, with no backdrop. */
-const OWN_GROUND = new Set(['player', 'queue', 'lyrics', 'share-card', 'wrapped', 'login', 'shortcut']);
+const OWN_GROUND = new Set(['player', 'queue', 'lyrics', 'share-card', 'wrapped', 'login', 'shortcut', 'alarm']);
 
 /** How long the offline copy of the library waits before being read, when the
  *  app has a server and nothing is going to ask for it yet. */
@@ -495,6 +495,7 @@ export default function RootLayout() {
                 <Stack.Screen name="settings/equalizer" />
                 <Stack.Screen name="settings/scrobbling" />
                 <Stack.Screen name="settings/about" />
+                <Stack.Screen name="settings/alarm" />
               </Stack.Protected>
               <Stack.Protected guard={offline && !offlineSource && !hasDownloads}>
                 <Stack.Screen name="offline" />

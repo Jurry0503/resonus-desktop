@@ -36,3 +36,12 @@ cd "$out"
 maestro test "$here/flow.yaml"
 playing
 maestro test "$here/restart.yaml"
+
+# The wake-up alarm: with the screen off it has to open the app and play.
+adb shell am start -W -a android.intent.action.VIEW -d resonus://settings/alarm com.juananzzz.resonus
+maestro test "$here/alarm.yaml"
+adb shell input keyevent KEYCODE_MEDIA_PAUSE
+adb shell input keyevent KEYCODE_SLEEP
+sleep 15
+playing
+maestro test "$here/alarm-stop.yaml"

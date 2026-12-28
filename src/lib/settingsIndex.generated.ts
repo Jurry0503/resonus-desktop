@@ -107,6 +107,78 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     ]
   },
   {
+    "label": "Wake-up alarm",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Hour",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Minute",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Days",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Music",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Gets louder over",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Phone volume",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Try it in 10 seconds",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
     "label": "Desktop",
     "screen": "desktop",
     "root": "desktop",
@@ -462,6 +534,14 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     "screen": "extras",
     "root": "extras",
     "path": []
+  },
+  {
+    "label": "Wake-up alarm",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras"
+    ]
   },
   {
     "label": "Listening stats",
