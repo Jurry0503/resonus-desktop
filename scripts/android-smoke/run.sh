@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Run by CI inside a booted emulator. A Navidrome with one song on this machine,
+# the APK in the emulator, and Maestro pressing the buttons (flow.yaml).
+set -euo pipefail
+apk=$1
+here=$(cd "$(dirname "$0")" && pwd)
+out=${SMOKE_OUT:-smoke-results}
+mkdir -p "$out/music"
+out=$(cd "$out" && pwd)
+
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=240" \
+  -metadata title="Smoke Song" -metadata artist="Smoke Artist" -metadata album="Smoke Album" \
+  "$out/music/smoke.mp3"
+docker run -d --name navidrome -p 4533:4533 -e ND_DEVAUTOCREATEADMINPASSWORD=smoketest \
+  -v "$out/music:/music:ro" deluan/navidrome:latest
+
+api() { curl -sf "http://localhost:4533/rest/$1?u=admin&p=smoketest&v=1.16.1&c=smoke&f=json${2:-}"; }
+for _ in $(seq 60); do api search3 '&query=Smoke' | grep -q 'Smoke Song' && break; sleep 2; done
+api search3 '&query=Smoke' | grep -q 'Smoke Song' || { docker logs navidrome; exit 1; }
+
+adb install -g "$apk"
+adb logcat -c
+trap 'adb logcat -d > "$out/logcat.txt" || true; adb exec-out screencap -p > "$out/last.png" || true' EXIT
+
+playing() {
+  for _ in $(seq 30); do
+    adb shell dumpsys media_session | grep -qE 'state=(PlaybackState \{state=)?(PLAYING\(3\)|3,)' && return 0
+    sleep 2
+  done
+  echo "Nothing is playing"
+  adb shell dumpsys media_session
+  return 1
+}
+
+cd "$out"
+maestro test "$here/flow.yaml"
+playing
+maestro test "$here/restart.yaml"

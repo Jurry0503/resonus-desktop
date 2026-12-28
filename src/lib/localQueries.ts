@@ -25,7 +25,6 @@ import {
   localCheckedAt,
   localPlaylistFiles,
   loadDeviceSongs,
-  folderSetKey,
   loadFolderSongs,
   normKey,
   refreshSource,
@@ -35,6 +34,7 @@ import {
   UNKNOWN_ARTIST,
 } from './localLibrary';
 import { baseOf, buildM3u, commonRoot, dirOf, folderTree, m3uMatcher, parseM3u, pathOfTree, pathOfUri, type FolderNode } from './localPaths';
+import { folderSetKey } from './profileIdentity';
 
 // Local favorites and playlists are PER PROFILE (each account/profile has its
 // own): stored under `<base>.<profile hash>`. The bare base key is the old
@@ -1149,13 +1149,6 @@ export async function addToPlaylist(playlistId: string, songId: string): Promise
   );
 }
 
-export async function removeFromPlaylist(id: string, index: number): Promise<void> {
-  const list = await loadPlaylists();
-  await savePlaylists(
-    list.map((p) => (p.id === id ? { ...p, songIds: p.songIds.filter((_, i) => i !== index) } : p)),
-  );
-}
-
 /** Every local playlist's song ids, including songs no longer in the source. */
 export async function playlistTracklists(): Promise<Map<string, string[]>> {
   return new Map((await loadPlaylists()).map((p) => [p.id, p.songIds]));
@@ -1536,13 +1529,9 @@ export async function searchAlbums(query: string, count = 50): Promise<Album[]> 
   }
   const c = await ensureCatalog();
   if (!c) return [];
-  const q = query.toLowerCase();
+  const q = norm(query.trim()) ?? '';
   return c.albums
-    .filter(
-      (a) =>
-        (a.name?.toLowerCase() ?? '').includes(q) ||
-        (a.artist?.toLowerCase() ?? '').includes(q),
-    )
+    .filter((a) => rank(a.name, q) !== null || rank(a.artist, q) !== null)
     .slice(0, count)
     .map(toAlbum);
 }
@@ -1567,14 +1556,9 @@ export async function searchSongs(query: string, count = 50): Promise<Song[]> {
   }
   const c = await ensureCatalog();
   if (!c) return [];
-  const q = query.toLowerCase();
+  const q = norm(query.trim()) ?? '';
   return c.songs
-    .filter(
-      (s) =>
-        s.title.toLowerCase().includes(q) ||
-        (s.artist?.toLowerCase() ?? '').includes(q) ||
-        (s.album?.toLowerCase() ?? '').includes(q),
-    )
+    .filter((s) => rank(s.title, q) !== null || rank(s.artist, q) !== null || rank(s.album, q) !== null)
     .slice(0, count);
 }
 

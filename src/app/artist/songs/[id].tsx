@@ -24,11 +24,12 @@
  * "Downloaded" among the fields, neither of which a paged list can honestly
  * offer.
  */
+import { DownloadButton, DownloadMeta } from '@/components/HeaderDownload';
 import Icon from '@/components/Icon';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -201,6 +202,7 @@ export default function ArtistSongsScreen() {
           <Text style={styles.title} numberOfLines={1}>
             {name ?? ''}
           </Text>
+          <View style={styles.headerSide} />
         </View>
         {isError ? (
           <Message text={t("Couldn't load songs.")} onRetry={() => void refetch()} />
@@ -233,27 +235,33 @@ export default function ArtistSongsScreen() {
         <Text style={styles.title} numberOfLines={1}>
           {selecting ? t(selectedIds.size === 1 ? '{n} selected::one' : '{n} selected', { n: selectedIds.size }) : (name ?? '')}
         </Text>
-        {selecting ? (
-          <Pressable
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel={t('Select all')}
-            onPress={() =>
-              setSelectedIds(
-                selectedIds.size === shown.length ? new Set() : new Set(shown.map((s) => s.id)),
-              )
-            }
-          >
-            <Icon
-              name="checkmark-done"
-              size={24}
-              color={shown.length > 0 && selectedIds.size === shown.length ? accent : colors.text}
-            />
-          </Pressable>
-        ) : null}
+        <View style={styles.headerSide}>
+          {selecting ? (
+            <Pressable
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={t('Select all')}
+              onPress={() =>
+                setSelectedIds(
+                  selectedIds.size === shown.length ? new Set() : new Set(shown.map((s) => s.id)),
+                )
+              }
+            >
+              <Icon
+                name="checkmark-done"
+                size={24}
+                color={shown.length > 0 && selectedIds.size === shown.length ? accent : colors.text}
+              />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
-      {!selecting ? <Text style={styles.meta}>{meta}</Text> : null}
+      {!selecting ? (
+        <DownloadMeta groupKey={`artist:${id}`} style={styles.meta}>
+          <Text style={styles.meta}>{meta}</Text>
+        </DownloadMeta>
+      ) : null}
 
       {/* The row every list screen has, in the same order: what you do to this
           thing on the left, what starts it on the right. */}
@@ -261,28 +269,11 @@ export default function ArtistSongsScreen() {
         <View style={styles.actions}>
           <View style={styles.actionsLeft}>
             {!offline ? (
-              <Pressable
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel={t('Download')}
+              <DownloadButton
+                status={download.status}
+                progress={download.progress}
                 onPress={onDownloadPress}
-                style={styles.downloadWrap}
-              >
-                {download.status === 'active' ? (
-                  <>
-                    <ActivityIndicator size="small" color={accent} />
-                    <Text style={[styles.downloadProgress, { color: accent }]}>
-                      {Math.round(download.progress * 100)}%
-                    </Text>
-                  </>
-                ) : (
-                  <Icon
-                    name="arrow-down-circle-outline"
-                    size={26}
-                    color={colors.textSecondary}
-                  />
-                )}
-              </Pressable>
+              />
             ) : null}
             {all.length > 1 ? (
               <Pressable
@@ -439,7 +430,7 @@ export default function ArtistSongsScreen() {
         onCancel={() => setConfirmDownload(false)}
         onConfirm={() => {
           setConfirmDownload(false);
-          void downloadArtist(id, all, albums);
+          void downloadArtist(id, all, albums, name);
         }}
       />
       <Dialog
@@ -467,7 +458,9 @@ const styles = themed((colors) => ({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  title: { flex: 1, color: colors.text, fontSize: fontSize.lg, letterSpacing: tracking.heading, fontWeight: '500' },
+  title: { flex: 1, color: colors.text, fontSize: fontSize.lg, letterSpacing: tracking.heading, fontWeight: '500', textAlign: 'center' },
+  // As wide as the chevron, so the title stays centred.
+  headerSide: { width: 26, alignItems: 'flex-end' },
   meta: {
     color: colors.textSecondary,
     fontSize: fontSize.sm,
@@ -482,13 +475,6 @@ const styles = themed((colors) => ({
     paddingBottom: spacing.md,
   },
   actionsLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  downloadWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  downloadProgress: {
-    color: colors.accent,
-    fontSize: fontSize.xs,
-    fontWeight: '500',
-    minWidth: 32,
-  },
   playRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   // The same measurements as `TrackListView`, which is what an album and a
   // playlist draw. This screen was laid out from the genre one back when that

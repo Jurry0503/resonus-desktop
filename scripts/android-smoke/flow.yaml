@@ -1,0 +1,36 @@
+# Opens the APK, signs in to the test server, plays a song, then starts the app
+# again, which is when the saved queue brings the mini player back.
+appId: com.juananzzz.resonus
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Add profile"
+    timeout: 90000
+- tapOn: "Add profile"
+- tapOn: "Navidrome"
+- tapOn: "https://my-music-server.com"
+- inputText: "http://10.0.2.2:4533"
+- hideKeyboard
+- tapOn: "Username"
+- inputText: "admin"
+- hideKeyboard
+- tapOn: "Password"
+- inputText: "smoketest"
+- hideKeyboard
+- tapOn: "Sign in"
+- runFlow: dismiss.yaml
+- extendedWaitUntil:
+    visible: "Search"
+    timeout: 60000
+- tapOn: "Search"
+- tapOn: "What do you want to listen to?"
+- inputText: "Smoke"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Smoke Song"
+    timeout: 30000
+- tapOn: "Smoke Song"
+- runFlow: dismiss.yaml
+- assertNotVisible: "Something went wrong"
+- takeScreenshot: playing

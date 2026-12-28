@@ -1,0 +1,11 @@
+appId: com.juananzzz.resonus
+---
+- stopApp
+- launchApp:
+    stopApp: false
+- runFlow: dismiss.yaml
+- extendedWaitUntil:
+    visible: "Smoke Song"
+    timeout: 90000
+- assertNotVisible: "Something went wrong"
+- takeScreenshot: restarted

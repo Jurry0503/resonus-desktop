@@ -85,10 +85,10 @@ export function DesktopVolumeButton({ color, size = 22 }: { color: string; size?
   const volume = usePlayerStore((s) => s.volume);
   const open = useOpen((s) => s.open);
   const setOpen = useOpen((s) => s.set);
+  const ref = useRef<View>(null);
   if (!enabled) return null;
   // The speaker everyone knows: with waves, or crossed out at zero.
   const icon = volume === 0 ? 'volume-mute-outline' : 'volume-high-outline';
-  const ref = useRef<View>(null);
   return (
     <Pressable
       ref={ref}
