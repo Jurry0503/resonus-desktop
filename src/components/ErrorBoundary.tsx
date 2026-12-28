@@ -1,8 +1,11 @@
 /** Catches render errors so one of them cannot take the whole app down. */
-import { Component, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import Constants from 'expo-constants';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { tg } from '@/i18n';
+import { errorReport } from '@/lib/errorReport';
 import { colors, fontSize, radius, spacing, themed, tracking } from '@/theme';
 
 interface Props {
@@ -10,6 +13,7 @@ interface Props {
 }
 interface State {
   error: Error | null;
+  copied?: boolean;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -19,7 +23,23 @@ export class ErrorBoundary extends Component<Props, State> {
     return { error };
   }
 
-  reset = () => this.setState({ error: null });
+  /** Where on screen it broke, for the report. */
+  private where = '';
+
+  componentDidCatch(_error: Error, info: ErrorInfo) {
+    this.where = info.componentStack ?? '';
+  }
+
+  reset = () => this.setState({ error: null, copied: false });
+
+  copy = async () => {
+    if (!this.state.error) return;
+    const build = process.env.EXPO_PUBLIC_BUILD ?? '';
+    const app = `Resonus ${Constants.expoConfig?.version ?? '?'} ${build}`.trim();
+    const system = `${Platform.OS} ${Platform.Version ?? ''}`.trim();
+    await Clipboard.setStringAsync(errorReport(app, system, this.state.error, this.where));
+    this.setState({ copied: true });
+  };
 
   render() {
     if (this.state.error) {
@@ -31,6 +51,9 @@ export class ErrorBoundary extends Component<Props, State> {
               so the stylesheet would freeze the default green. */}
           <Pressable style={[styles.button, { backgroundColor: colors.accent }]} onPress={this.reset}>
             <Text style={styles.buttonText}>{tg('Retry')}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" hitSlop={8} style={styles.button} onPress={() => void this.copy()}>
+            <Text style={styles.message}>{this.state.copied ? tg('Copied') : tg('Copy error details')}</Text>
           </Pressable>
         </View>
       );

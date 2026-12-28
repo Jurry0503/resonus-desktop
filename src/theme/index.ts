@@ -605,6 +605,52 @@ let pureBlack = false;
 let tint: BackgroundTint = 'blue';
 let backdrop = false;
 
+/** The listener's own colours; an empty one is left to the theme. */
+export interface CustomColors {
+  background: string;
+  card: string;
+  text: string;
+}
+let custom: CustomColors = { background: '', card: '', text: '' };
+
+/** `a` moved `amount` of the way to `b`. */
+function mix(a: string, b: string, amount: number): string {
+  const x = channels(a);
+  const y = channels(b);
+  if (!x || !y) return a;
+  return toHex(...(x.map((c, i) => c + (y[i] - c) * amount) as [number, number, number]));
+}
+
+/** Which appearance a set of colours was made for: a dark page, or light text. */
+export function customMode(c: CustomColors): ThemeMode | null {
+  if (channels(c.background)) return luminance(c.background) < 0.2 ? 'dark' : 'light';
+  if (channels(c.text)) return luminance(c.text) > 0.2 ? 'dark' : 'light';
+  if (channels(c.card)) return luminance(c.card) < 0.2 ? 'dark' : 'light';
+  return null;
+}
+
+/** The base palette with the listener's colours over it. They only apply in the
+ *  appearance they were made for, so switching mode never leaves text unreadable. */
+function withCustom(base: BasePalette): BasePalette {
+  if (customMode(custom) !== currentMode) return base;
+  const background = channels(custom.background) ? custom.background : base.background;
+  const text = channels(custom.text) ? custom.text : base.text;
+  const surface = channels(custom.card) ? custom.card : custom.background ? mix(background, text, 0.07) : base.surface;
+  const out = { ...base, background, text, surface };
+  if (custom.background || custom.card) {
+    out.surfaceHighlight = mix(surface, text, 0.08);
+    out.border = mix(background, text, 0.12);
+    out.control = mix(background, text, 0.28);
+  }
+  if (custom.background || custom.text) {
+    out.textSecondary = mix(text, background, 0.3);
+    out.textMuted = mix(text, background, 0.48);
+    out.textTime = mix(text, background, 0.1);
+  }
+  if (custom.background) out.veil = `${background}99`;
+  return out;
+}
+
 /** Which appearance is active right now (for code outside a component). */
 export function themeMode(): ThemeMode {
   return currentMode;
@@ -631,25 +677,27 @@ function subscribe(listener: () => void): () => void {
 /** Rebuilds `colors` from the current mode + accent and wakes everyone up. */
 function rebuild(): void {
   const light = currentMode === 'light';
-  const base = light
-    ? { ...LIGHT, ...BACKGROUND_TINTS[tint].light }
-    : pureBlack
-      ? BLACK
-      : { ...DARK, ...BACKGROUND_TINTS[tint].dark };
+  const base = withCustom(
+    light
+      ? { ...LIGHT, ...BACKGROUND_TINTS[tint].light }
+      : pureBlack
+        ? BLACK
+        : { ...DARK, ...BACKGROUND_TINTS[tint].dark },
+  );
   const picked = light ? lightAccent : darkAccent;
   // On white the accent has to be dark enough to read as text; on near-black
   // a palette colour is already fine as picked, and a dark custom one is
   // lifted. `onAccent` follows from that: black on the vivid accent, white on
   // the darkened one.
   const plain = picked.toUpperCase() === PLAIN_ACCENT;
-  const accent = plain ? base.text : readableOn(picked, light ? LIGHT.background : base.background);
+  const accent = plain ? base.text : readableOn(picked, base.background);
   Object.assign(colors, base, backdrop ? overBackdrop(base, light) : {
     page: base.background,
     card: base.surface,
     cardHighlight: base.surfaceHighlight,
   }, {
     // See `playerPlain`: the page itself under the dark appearances.
-    playerPlain: light ? base.playerPlain : base.background,
+    playerPlain: light && !custom.background ? base.playerPlain : base.background,
     accent,
     accentPlain: plain,
     knobOn: plain && !light ? '#6B6E78' : base.knob,
@@ -707,6 +755,12 @@ function overBackdrop(base: BasePalette, light: boolean): Partial<Palette> {
 export function applyBackdrop(on: boolean): void {
   if (on === backdrop) return;
   backdrop = on;
+  rebuild();
+}
+
+/** The listener's own background, card and text colours. */
+export function applyCustomColors(next: CustomColors): void {
+  custom = next;
   rebuild();
 }
 

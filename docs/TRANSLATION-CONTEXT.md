@@ -5,7 +5,7 @@
      `src/i18n/context.jsonc`, and where a string shows up is read off the
      code, so both are fixed at the source and this page follows. -->
 
-Every string the app can show, under the screen it shows up on. 1310 of them.
+Every string the app can show, under the screen it shows up on. 1357 of them.
 The second column is only filled in where the English is ambiguous on its own.
 If one tripped you up and the column is empty, that is worth telling us, and
 the answer goes into `src/i18n/context.jsonc` where the next translator of the
@@ -21,6 +21,15 @@ you are actually typing into, which is easier than reading it here.
 | --- | --- |
 | `Go to Home` | Button on the page shown for a link that leads nowhere. Home is the app's first tab |
 | `This screen does not exist.` |  |
+
+## Alarm
+
+| String | What it is |
+| --- | --- |
+| `Continue listening` | Shortcut on the app's launcher icon (long press): resumes the last queue. Short: launchers cut long labels |
+| `Keep listening` |  |
+| `Shuffle favorites` | Shortcut on the app's launcher icon (long press). Short: launchers cut long labels |
+| `The music couldn't start.` |  |
 
 ## Album
 
@@ -77,7 +86,9 @@ you are actually typing into, which is easier than reading it here.
 | `Content` | Label of the parental advisory row: whether the recording is explicit. Not the song's lyrics, not what it is about |
 | `Continue listening` | Shortcut on the app's launcher icon (long press): resumes the last queue. Short: launchers cut long labels |
 | `Continue queue` | Plays a saved queue from where it was left |
+| `Copied` |  |
 | `Copied to your server` |  |
+| `Copy error details` |  |
 | `Copy to my server` |  |
 | `Copying…` |  |
 | `Couldn't copy: {reason}` |  |
@@ -178,8 +189,6 @@ you are actually typing into, which is easier than reading it here.
 | `Rename folder` |  |
 | `Resonus {new} is out. You have {old}.` |  |
 | `Resonus {new} is out. You have {old}. The download is about {mb} MB.` |  |
-| `Resonus {version}` | What's new screen, under its title: the version the news is about. {version} is a number such as 0.9.0. |
-| `Resonus is free and has no ads. If you enjoy it, you can support its development on Ko-fi.` | The notice after an update: a gentle donation request. Ko-fi is a tip site; keep the name. |
 | `Sample rate` | A property of the audio, in kHz |
 | `Save as playlist` | Radio menu: keeps the radio's songs as a playlist on the server |
 | `Save to a folder` | A value of `Export`: write the file somewhere on the phone |
@@ -206,7 +215,6 @@ you are actually typing into, which is easier than reading it here.
 | `Start Jam` | Button |
 | `Start mix` | Start an auto-generated radio mix from this song |
 | `Start timer` | Sleep timer: the button that starts it with the number just chosen. |
-| `Support Resonus` | The row for whoever wants to give something. The app needs nothing to work |
 | `Take out of “{name}”` |  |
 | `The link expires in` | Heading over the choices below. They are spans from the moment the link is made, not times of day |
 | `This download is a {n} kbps copy, not the original file.` | Shown before exporting: the file on the phone was transcoded when it was downloaded. `{n}` is a bitrate |
@@ -442,6 +450,7 @@ you are actually typing into, which is easier than reading it here.
 | `Continue queue` | Plays a saved queue from where it was left |
 | `Couldn't reach the server. Check your connection.` | Error on Home when the server does not answer at all |
 | `DJ` |  |
+| `Favourites` |  |
 | `Good afternoon` | Home's greeting. The hours it changes at are part of the language too, see TRANSLATING.md |
 | `Good evening` | Home's greeting. The hours it changes at are part of the language too, see TRANSLATING.md |
 | `Good morning` | Home's greeting. The hours it changes at are part of the language too, see TRANSLATING.md |
@@ -449,12 +458,15 @@ you are actually typing into, which is easier than reading it here.
 | `HAPPENING NOW` | Small capitals on the Home card of a Jam open on the server right now |
 | `Hidden. Your Wrapped is still in Settings.` | Notice after dismissing the Wrapped card on Home |
 | `Hide` | Closes the Wrapped card on Home until next year |
+| `Hide {name}` |  |
 | `Join` | Button: join a Jam |
 | `Left on {player}` | Same card, when that app is no longer playing but its queue is the last one saved: where the person left off. {player} is the app's name |
 | `Loading covers…` | Still pulling the pictures out of the phone's own files |
 | `Looking for music…` | Reading the phone's own files, before anything can be shown |
+| `More like {artist}` |  |
 | `Most played albums` | A section of Home: the records played most |
 | `Most played songs` | A section of Home: the songs played most, as songs |
+| `Never played` |  |
 | `New from my library` |  |
 | `New from your friend` |  |
 | `New on other servers` |  |
@@ -462,6 +474,7 @@ you are actually typing into, which is easier than reading it here.
 | `New releases` | Home shelf and album sort: albums by the year they came out, newest first. Not "Recently added", which is when the server got hold of them |
 | `Next episode` | A section of Home, and its switch in settings: a sideways carousel of the shows you hearted — per show its two newest episodes, not fully listened yet, and behind them its episodes started but not finished. Not the track up next in the queue |
 | `Paused on {player}` | Same card as `Playing on {player}`, while that player has the song paused |
+| `Pin {name}` |  |
 | `Play here` | Button on that card: takes the song and the queue over to this phone |
 | `Playing on {player}` | Heading of the card at the top of Home: a song playing right now in another app or on another device of the same account. {player} is that app's name, like Feishin |
 | `Radios` | Section on Home: mixes the app builds around an artist. Not internet stations, which are `Radio` |
@@ -470,10 +483,13 @@ you are actually typing into, which is easier than reading it here.
 | `Random songs` | A section of Home: songs picked at random from the library |
 | `Recent episodes` | A section of Home, and its switch in settings: the newest episodes of the shows you keep, by the date the publisher gave them. Not episodes you listened to |
 | `Recently played songs` | Section on Home. The songs themselves, where `Recently played` is albums |
+| `Rediscover` |  |
 | `Remote only` | Option in a Jam: this phone plays nothing, it adds songs and votes. Also said of whoever joined that way. Keep it short: it is a button |
 | `Saved queue` |  |
 | `Saved queues` | Section on Home: lists of songs you were playing, kept to go back to later |
 | `Scanning your music…` | Going through the phone's own files |
+| `Show all hidden chips` |  |
+| `Unpin {name}` |  |
 | `Weekly discovery` |  |
 | `Your {year} Wrapped` | Card on Home and screen title: a poster of the year's top artists and songs. Keep 'Wrapped' as is, it is the name people know these recaps by |
 | `Your {year} Wrapped is here` | Card on Home announcing the year's Wrapped. Keep 'Wrapped' as is |
@@ -842,6 +858,7 @@ you are actually typing into, which is easier than reading it here.
 | `Other servers, listening stats, smart playlists` |  |
 | `Play too` |  |
 | `Playing too` |  |
+| `Presets, player style, your own colors` |  |
 | `Profiles` | Title of the sheet listing saved profiles. |
 | `Quick grid` | The grid of shortcut tiles on Home |
 | `Remove profile?` | Dialog title: take a saved account off this phone |
@@ -877,21 +894,24 @@ you are actually typing into, which is easier than reading it here.
 | `Export settings` |  |
 | `FAQ` | Opens the page of frequently asked questions on GitHub. Spell it out if that reads better in your language than the initials |
 | `Fixes` | Heading in the update prompt over the bugs a release fixes |
+| `From the original app` | The line under “What's new”, explaining it |
 | `Help` |  |
 | `Hide all changes` | What's new screen: folds the release's changelog lines away again. |
 | `Import` | Button that confirms replacing the settings with the ones in the file |
 | `Import settings` |  |
 | `Installing updates needs permission` | Shown when the user came back from Android's «install unknown apps» screen without granting it |
+| `License` |  |
 | `Measure performance` | Timing, not analytics: how long the app takes to do things on this phone, kept on the phone. Nothing is sent anywhere. It is turned on when somebody is being walked through a slowdown |
 | `New features` | Heading in the update prompt over the new things a release brings. The lines under it stay in English |
 | `Not now` | What's new screen before an update: closes it without updating. |
+| `Original app` |  |
 | `Report a bug` | Opens a new issue on GitHub |
 | `Restore` | Restore settings to their defaults |
 | `Restore default settings` | Put every setting back the way it came |
 | `See all changes` | What's new screen: unfolds every line of the release's changelog under the highlight cards. |
 | `Settings imported` |  |
 | `Share diagnostic report` | Settings › About, under “Report a bug”: hands over a plain-text report (setup and recent playback errors) through the share sheet |
-| `Support Resonus` | The row for whoever wants to give something. The app needs nothing to work |
+| `This app is a modified copy of it, under the GPL-3.0 license.` | The line under “Report a bug”, explaining it |
 | `Update` | The button that installs a newer version of Resonus. A verb, not a noun: `Update it`, not `An update` |
 | `Updates` | Heading: new versions of the app |
 | `Version` | Which version of Resonus this is. Tapping it five times opens Diagnostics |
@@ -911,6 +931,27 @@ you are actually typing into, which is easier than reading it here.
 | `Nothing downloading` |  |
 | `Waiting for Wi-Fi` |  |
 | `What you download shows up here until it finishes.` |  |
+
+## Settings › Alarm
+
+| String | What it is |
+| --- | --- |
+| `Allow notifications so the alarm can ring.` |  |
+| `Days` |  |
+| `Every day` | One of the values of “Days” |
+| `Gets louder over` |  |
+| `Hour` |  |
+| `Lock your phone now.` |  |
+| `Minute` |  |
+| `Music` | The name given to the server's folder when it does not have one of its own, browsing by folder |
+| `Next: {when}` |  |
+| `Phone volume` |  |
+| `Random songs` | A section of Home: songs picked at random from the library |
+| `Try it in 10 seconds` |  |
+| `Wake-up alarm` |  |
+| `Weekdays` | One of the values of “Days” |
+| `Weekends` | One of the values of “Days” |
+| `Your phone's alarm sound rings until the music starts. If the screen is on, tap the notification.` |  |
 
 ## Settings › Cache
 
@@ -1076,6 +1117,8 @@ you are actually typing into, which is easier than reading it here.
 | `Other servers` |  |
 | `Playlists made from rules` | The line under “Smart playlists”, explaining it |
 | `Smart playlists` |  |
+| `Wake to your music` | The line under “Wake-up alarm”, explaining it |
+| `Wake-up alarm` |  |
 | `Your top songs and artists, counted on this device` | The line under “Listening stats”, explaining it |
 
 ## Settings › General
@@ -1153,6 +1196,7 @@ you are actually typing into, which is easier than reading it here.
 
 | String | What it is |
 | --- | --- |
+| `From the original app` | The line under “What's new”, explaining it |
 | `Help translate` | Row that opens the page about translating the app. An invitation |
 | `Language` |  |
 | `Translations` |  |
@@ -1283,7 +1327,6 @@ you are actually typing into, which is easier than reading it here.
 | `Full-bleed album artwork` | Album detail layout: cover spans the screen width and fades into the background; not an audio effect. |
 | `Gestures` | Chip: what swiping a song left or right does |
 | `Gradient` | One of the values of “Navigation bar style” |
-| `Hex code` | A colour written as #RRGGBB |
 | `Hide` | Closes the Wrapped card on Home until next year |
 | `Intensity` | How strongly the photo or colour behind the app shows |
 | `Light` | The light appearance, in Settings › Theme |
@@ -1554,6 +1597,27 @@ you are actually typing into, which is easier than reading it here.
 | `What comes after “Listening to” on top of your profile card.` | The line under “Card title”, explaining it |
 | `When a song counts as played` | How much of a song has to be heard before it is scrobbled |
 
+## Settings › Themes
+
+| String | What it is |
+| --- | --- |
+| `{name} icon` |  |
+| `App icon` |  |
+| `Background color` |  |
+| `Card color` |  |
+| `Classic` |  |
+| `Custom color` |  |
+| `From the theme` |  |
+| `Full cover` |  |
+| `Hex code` | A colour written as #RRGGBB |
+| `Player style` |  |
+| `Presets` |  |
+| `Remove my colors` |  |
+| `Text color` |  |
+| `Themes` |  |
+| `Your home screen may take a moment to change, or close the app once.` |  |
+| `Your own colors` |  |
+
 ## Share card
 
 | String | What it is |
@@ -1720,6 +1784,7 @@ you are actually typing into, which is easier than reading it here.
 | `Auto-download off` | The toast that says it was turned off |
 | `Auto-download on` | The toast that says it was turned on |
 | `Back` | Screen reader label for the back arrow. A direction, not a verb |
+| `Blue` |  |
 | `Cancel` | The button that closes a dialog without doing anything, and the one beside a search box |
 | `Clear` | Read out by the screen reader for the small x that empties a search box. A verb |
 | `Close` | Read out by the screen reader for a button that closes what is open. A verb |
@@ -1754,6 +1819,7 @@ you are actually typing into, which is easier than reading it here.
 | `Favorites` | The songs, albums and artists you starred |
 | `Find a playlist` | The search box's placeholder on that screen |
 | `Find in playlist` | Placeholder of the search box hidden above a tracklist, for finding a song within it |
+| `Green` |  |
 | `Hide password` |  |
 | `History` | The listening history: what was played and when |
 | `Hold to go back to {tab}` | The hint on holding the back arrow. `{tab}` is Home, Search or Library |
@@ -1780,8 +1846,10 @@ you are actually typing into, which is easier than reading it here.
 | `Off` | A setting value meaning disabled (crossfade, normalization…) |
 | `Offline` | The toast shown when the app falls into offline mode by itself, and the badge that says it is in it |
 | `Only {name} can add songs to this Jam` | Notice |
+| `Orange` |  |
 | `Password` | The password field, on the login screen and wherever the server asks again |
 | `Pause` | Read out by the screen reader for the pause button. A verb |
+| `Pink` |  |
 | `Play` | Read out by the screen reader for the play button. A verb |
 | `Play next` | Action: put this song right after the one playing, without clearing the rest |
 | `Played` | A podcast episode already listened to, on its line after the date. An adjective, not an action |
@@ -1790,6 +1858,7 @@ you are actually typing into, which is easier than reading it here.
 | `Playlist` | A list saved on the server. Not the queue |
 | `Playlist name` | The name field when making or renaming a playlist |
 | `Playlists` | A section on Home and in the library, and a folder in the car |
+| `Purple` |  |
 | `Queue` | The list of songs waiting to play. Not a playlist |
 | `Radio` | Internet radio stations. Most languages keep the word |
 | `Rate {n} stars` | Read out by the screen reader for each star. `{n}` is which star it is |

@@ -42,10 +42,9 @@ function shuffled<T>(list: T[], random: () => number): T[] {
 /** Hours apart on the clock: 23 and 1 are two apart. */
 const apart = (a: number, b: number) => Math.min(Math.abs(a - b), 24 - Math.abs(a - b));
 
-export function inGenre(song: Song, genre: string): boolean {
-  const want = genre.toLowerCase();
-  const all = song.genres?.length ? song.genres.map((g) => g.name) : [song.genre ?? ''];
-  return all.some((g) => g.toLowerCase() === want);
+/** A song's genre tags, however the server sends them. */
+export function tagsOf(song: Song): string[] {
+  return song.genres?.length ? song.genres.map((g) => g.name) : song.genre ? [song.genre] : [];
 }
 
 /** This device's play log and the ones your other devices sent, one entry a song. */

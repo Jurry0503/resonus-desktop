@@ -2,9 +2,17 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
-import { SettingsPage, SettingsScroll, settingsStyles, SwitchList } from '@/components/SettingsUI';
+import {
+  SettingRow,
+  SettingsGroup,
+  SettingsPage,
+  SettingsScroll,
+  settingsStyles,
+  SwitchList,
+} from '@/components/SettingsUI';
 import { useAccent } from '@/hooks/useAccent';
 import { useT } from '@/i18n';
+import { alarmAvailable } from '@/lib/alarm';
 
 import { SecondServer } from '../../../desktop/runtime/SecondServer';
 import { useDesktopSettings } from '../../../desktop/runtime/settings';
@@ -18,6 +26,17 @@ export default function ExtrasSettings() {
   return (
     <SettingsPage title={t('Extras')}>
       <SettingsScroll>
+        {alarmAvailable ? (
+          <SettingsGroup>
+            <SettingRow
+              icon="alarm-outline"
+              label={t('Wake-up alarm')}
+              description={t('Wake to your music')}
+              chevron
+              onPress={() => router.push('/settings/alarm' as never)}
+            />
+          </SettingsGroup>
+        ) : null}
         <SwitchList
           options={[
             {

@@ -57,6 +57,7 @@ export default function LanguageSettings() {
         <SettingRow
           icon="globe-outline"
           label={t('Help translate')}
+          description={t('From the original app')}
           onPress={() => Linking.openURL(TRANSLATIONS_URL)}
         />
       </SettingsScroll>

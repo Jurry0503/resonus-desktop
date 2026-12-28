@@ -20,7 +20,21 @@ api search3 '&query=Smoke' | grep -q 'Smoke Song' || { docker logs navidrome; ex
 
 adb install -g "$apk"
 adb logcat -c
-trap 'adb logcat -d > "$out/logcat.txt" || true; adb exec-out screencap -p > "$out/last.png" || true' EXIT
+# What was on screen and what crashed also go to the job log, which can be read
+# without downloading the artifact.
+finish() {
+  local status=$?
+  adb logcat -d > "$out/logcat.txt" || true
+  adb exec-out screencap -p > "$out/last.png" || true
+  if [ "$status" != 0 ]; then
+    adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+    adb shell dumpsys power | grep -E 'mWakefulness=' || true
+    adb shell dumpsys activity activities | grep -E '\* Hist|ResumedActivity|mShowWhenLocked|mTurnScreenOn|KeyguardShowing|mOccluded' | head -30 || true
+    grep -E 'ActivityTaskManager: (START|Displayed)|PowerManagerService: (Waking|Going to sleep|Sleeping)|wake_alarm|AlarmReceiver' "$out/logcat.txt" | tail -40 || true
+    grep -E -A8 'FATAL EXCEPTION|ANR in|ReactNativeJS' "$out/logcat.txt" | tail -80 || true
+  fi
+}
+trap finish EXIT
 
 playing() {
   for _ in $(seq 30); do
@@ -36,3 +50,12 @@ cd "$out"
 maestro test "$here/flow.yaml"
 playing
 maestro test "$here/restart.yaml"
+
+# The wake-up alarm: with the screen off it has to open the app and play.
+adb shell am start -W -a android.intent.action.VIEW -d resonus://settings/alarm com.juananzzz.resonus
+maestro test "$here/alarm.yaml"
+adb shell input keyevent KEYCODE_MEDIA_PAUSE
+adb shell input keyevent KEYCODE_SLEEP
+sleep 15
+playing
+maestro test "$here/alarm-stop.yaml"

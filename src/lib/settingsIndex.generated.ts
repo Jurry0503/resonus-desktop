@@ -43,7 +43,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     ]
   },
   {
-    "label": "Support Resonus",
+    "label": "License",
     "screen": "about",
     "root": "about",
     "path": [
@@ -104,6 +104,78 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     "root": "about",
     "path": [
       "About::app"
+    ]
+  },
+  {
+    "label": "Wake-up alarm",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Hour",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Minute",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Days",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Music",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Gets louder over",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Phone volume",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
+    ]
+  },
+  {
+    "label": "Try it in 10 seconds",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras",
+      "Wake-up alarm"
     ]
   },
   {
@@ -462,6 +534,14 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     "screen": "extras",
     "root": "extras",
     "path": []
+  },
+  {
+    "label": "Wake-up alarm",
+    "screen": "alarm",
+    "root": "extras",
+    "path": [
+      "Extras"
+    ]
   },
   {
     "label": "Listening stats",
@@ -1882,6 +1962,20 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     "root": "services",
     "path": [
       "Connected services"
+    ]
+  },
+  {
+    "label": "Themes",
+    "screen": "themes",
+    "root": "themes",
+    "path": []
+  },
+  {
+    "label": "Remove my colors",
+    "screen": "themes",
+    "root": "themes",
+    "path": [
+      "Themes"
     ]
   }
 ];

@@ -35,7 +35,7 @@ import { GlobalShareSheet } from '@/components/ShareSheet';
 import { SongInfoSheet } from '@/components/SongInfoSheet';
 import { SongMenuSheet } from '@/components/SongMenuSheet';
 import { Toast } from '@/components/Toast';
-import { UpdatedNotice, UpdatePrompt } from '@/components/UpdatePrompt';
+import { UpdatePrompt } from '@/components/UpdatePrompt';
 import { SELF_UPDATES } from '@/lib/distribution';
 import { isDesktop } from '../../desktop/runtime/settings';
 import { PlaylistDrop } from '../../desktop/runtime/DragToPlaylist';
@@ -78,7 +78,7 @@ import { colors, themeMode, useTheme } from '@/theme';
 installAppFont();
 
 /** Screens that are a picture or a colour of their own, with no backdrop. */
-const OWN_GROUND = new Set(['player', 'queue', 'lyrics', 'share-card', 'wrapped', 'login', 'shortcut']);
+const OWN_GROUND = new Set(['player', 'queue', 'lyrics', 'share-card', 'wrapped', 'login', 'shortcut', 'alarm']);
 
 /** How long the offline copy of the library waits before being read, when the
  *  app has a server and nothing is going to ask for it yet. */
@@ -491,10 +491,12 @@ export default function RootLayout() {
                 <Stack.Screen name="settings/player" />
                 <Stack.Screen name="settings/language" />
                 <Stack.Screen name="settings/personalization" />
+                <Stack.Screen name="settings/themes" />
                 <Stack.Screen name="settings/home-navigation" />
                 <Stack.Screen name="settings/equalizer" />
                 <Stack.Screen name="settings/scrobbling" />
                 <Stack.Screen name="settings/about" />
+                <Stack.Screen name="settings/alarm" />
               </Stack.Protected>
               <Stack.Protected guard={offline && !offlineSource && !hasDownloads}>
                 <Stack.Screen name="offline" />
@@ -575,7 +577,6 @@ export default function RootLayout() {
                 GitHub, not the music server, and somebody stuck on the login
                 screen because a two-release-old bug is exactly who needs it. */}
             {SELF_UPDATES ? <UpdatePrompt /> : null}
-            {isDesktop ? null : <UpdatedNotice />}
             <Toast />
           </View>
           </ErrorBoundary>

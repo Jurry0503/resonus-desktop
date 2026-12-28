@@ -566,7 +566,6 @@
     "Changes": "Heading in the update prompt over what a release changes",
     "Fixes": "Heading in the update prompt over the bugs a release fixes",
     "{n} more": "Under a heading of the update prompt: how many more lines of that kind the release notes have",
-    "Support Resonus": "The row for whoever wants to give something. The app needs nothing to work",
 
     // ── Radio ────────────────────────────────────────────────────────────────
     "Station name": "The name field when adding an internet radio station",
@@ -863,10 +862,8 @@
     "Not now": "What's new screen before an update: closes it without updating.",
     "See all changes": "What's new screen: unfolds every line of the release's changelog under the highlight cards.",
     "What's new in {version}": "Title of the What's new screen. {version} is a number such as 0.9.0.",
-    "Resonus is free and has no ads. If you enjoy it, you can support its development on Ko-fi.": "The notice after an update: a gentle donation request. Ko-fi is a tip site; keep the name.",
     "Hide all changes": "What's new screen: folds the release's changelog lines away again.",
     "View on GitHub": "What's new screen: opens the release's page on GitHub, in the browser.",
-    "Resonus {version}": "What's new screen, under its title: the version the news is about. {version} is a number such as 0.9.0.",
     "Less": "Sleep timer stepper: the minus button, one step fewer minutes or songs.",
     "Start timer": "Sleep timer: the button that starts it with the number just chosen.",
     "End of song": "Sleep timer button: pause when the current song ends. Short, fits a small button.",

@@ -59,6 +59,7 @@
       "./plugins/withoutUserScriptSandboxing",
       "./plugins/withFixedSeekBar",
       "./plugins/withResonusWidget",
+      "./plugins/withAppIcons",
       "expo-router",
       [
         "expo-splash-screen",

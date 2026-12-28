@@ -20,7 +20,7 @@ import { useInstalledNews } from '@/hooks/useInstalledNews';
 import { useT } from '@/i18n';
 import { fullReport } from '@/lib/diagnosticsReport';
 import { SELF_UPDATES } from '@/lib/distribution';
-import { DISCORD_URL, KOFI_URL } from '@/lib/links';
+import { ORIGINAL_URL, REPO_URL } from '@/lib/links';
 import { pickSettingsFile, shareSettingsFile } from '@/lib/settingsFile';
 import { useSettings } from '@/store/settings';
 import { useToast } from '@/store/toast';
@@ -30,7 +30,6 @@ import { spacing, themed, useTheme } from '@/theme';
 import { isDesktop } from '../../../desktop/runtime/settings';
 import { UpdateSettings } from '../../../desktop/runtime/Updates';
 
-const REPO_URL = 'https://github.com/juananzzz/resonus';
 /**
  * The bug form itself, not the page that asks which kind of issue this is:
  * whoever pressed a button called "Report a bug" has already answered that.
@@ -45,17 +44,8 @@ function bugReportUrl(version: string | undefined): string {
   const form = `${REPO_URL}/issues/new?template=bug_report.yml`;
   return version ? `${form}&version=${encodeURIComponent(version)}` : form;
 }
-/**
- * The FAQ is a page on GitHub and not a screen in here on purpose: what gets
- * asked most is what changes most (the car, casting, offline), and an answer
- * written into the app is frozen until the next APK reaches everybody. Linking
- * to `main` means the answer somebody reads today is the one written this
- * morning.
- *
- * Its headings are anchors (`#android-auto`), so this can grow into links from
- * the screen each question is about rather than only this one.
- */
-const FAQ_URL = `${REPO_URL}/blob/main/docs/FAQ.md`;
+/** A page on GitHub, so an answer can change without a new build. */
+const FAQ_URL = `${REPO_URL}/blob/desktop/desktop/FAQ.md`;
 
 export default function AboutSettings() {
   // Repaints on a change of appearance or accent: a stack keeps this screen
@@ -108,25 +98,18 @@ export default function AboutSettings() {
           <SettingRow
             icon="sparkles-outline"
             label={t("What's new")}
+            description={t('From the original app')}
             onPress={() => void installedNews.open()}
           />
         </SettingsGroup>
-        {/* Everything in Help leaves the app. Above the bug report because
-            half of what arrives there is a question, and this is where the
-            answer already is. Ko-fi last and never in the way: the app asks
-            for nothing to work, and this is the one place where it is fair to
-            mention that somebody is paying for the time it takes. */}
+        {/* Everything in Help leaves the app, and all of it is this app's own. */}
         <Text style={settingsStyles.sectionTitle}>{t('Help')}</Text>
         <SettingsGroup>
-          <SettingRow
-            icon="help-circle-outline"
-            label={t('FAQ')}
-            onPress={() => Linking.openURL(FAQ_URL)}
-          />
+          <SettingRow icon="help-circle-outline" label={t('FAQ')} onPress={() => Linking.openURL(FAQ_URL)} />
           <SettingRow
             icon="logo-github"
             label="GitHub"
-            description="juananzzz/resonus"
+            description="Jurry0503/resonus-desktop"
             onPress={() => Linking.openURL(REPO_URL)}
           />
           <SettingRow
@@ -134,15 +117,21 @@ export default function AboutSettings() {
             label={t('Report a bug')}
             onPress={() => Linking.openURL(bugReportUrl(version))}
           />
+        </SettingsGroup>
+
+        {/* Where it comes from, said as such: not a place to ask for help. */}
+        <Text style={settingsStyles.sectionTitle}>{t('Original app')}</Text>
+        <SettingsGroup>
           <SettingRow
-            icon="logo-discord"
-            label="Discord"
-            onPress={() => Linking.openURL(DISCORD_URL)}
+            icon="musical-notes-outline"
+            label="Resonus by juananzzz"
+            description={t('This app is a modified copy of it, under the GPL-3.0 license.')}
+            onPress={() => Linking.openURL(ORIGINAL_URL)}
           />
           <SettingRow
-            icon="cafe-outline"
-            label={t('Support Resonus')}
-            onPress={() => Linking.openURL(KOFI_URL)}
+            icon="document-text-outline"
+            label={t('License')}
+            onPress={() => Linking.openURL(`${REPO_URL}/blob/desktop/LICENSE`)}
           />
         </SettingsGroup>
 

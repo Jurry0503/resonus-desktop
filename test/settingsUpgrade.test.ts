@@ -19,7 +19,7 @@ const hooks = registerHooks({ resolve(name, context, next) {
     '@/i18n/systemLanguage': 'export const systemLocale=()=>"en";export const matchLanguage=()=>"en";',
     '@/theme': `
       const no = () => {};
-      export const applyAccents=no,applyBackdrop=no,applyBackgroundTint=no,applyBorderStyle=no,applyTextScale=no;
+      export const applyAccents=no,applyBackdrop=no,applyBackgroundTint=no,applyCustomColors=no,applyBorderStyle=no,applyTextScale=no,customMode=no;
       export const applyPureBlack=no,applyThemePreference=no,applyThemeSchedule=no,isThemePreference=()=>false;
       export const BACKGROUND_TINTS={},DEFAULT_ACCENT='#35c2a5',PLAIN_ACCENT='#ffffff';
     `,
