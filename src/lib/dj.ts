@@ -3,7 +3,8 @@ import { getMostPlayedSongs, getRandomSongs, getSimilarSongs, getStarred } from 
 import type { Song } from '@/api/subsonic';
 import { tg } from '@/i18n';
 import { orderByTempo } from '@/lib/automix';
-import { djMix, inGenre, mergeLogs, type DjEntry } from '@/lib/djMix';
+import { type GenreChip, inChip } from '@/lib/djGenres';
+import { DJ_LENGTH, djMix, mergeLogs, tagsOf, type DjEntry } from '@/lib/djMix';
 import { extrasFor, isForeign, route, serverKey } from '@/lib/multiServer';
 import { safeKey } from '@/lib/queue';
 import { primaryUrl } from '@/lib/serverUrls';
@@ -86,34 +87,86 @@ export async function syncDevices(): Promise<boolean> {
   return syncNow(await readLog(key()));
 }
 
-/** A new mix every time it is called, of one genre when one is given. */
-export async function playDj(genre?: string): Promise<void> {
-  // A source that fails leaves the others to fill the mix.
-  const or = <T>(p: Promise<T>, none: T) => p.catch(() => none);
-  const [log, starred, most, random] = await Promise.all([
-    readLog(key()),
-    or(getStarred().then((s) => s.songs), []),
-    or(getMostPlayedSongs(50), []),
-    or(getRandomSongs(genre ? 100 : 60, genre), []),
-  ]);
-  const favourites = [...starred, ...most];
-  const seeds = [...favourites].sort(() => Math.random() - 0.5).slice(0, 3);
-  const similar = (await Promise.all(seeds.map((s) => or(getSimilarSongs(s.id, 10), [])))).flat();
-  const fits = (s: Song) => !genre || inGenre(s, genre);
-  // What was played from a server that is switched off now stays out.
+/** A mix that needs no genre tags. */
+export type DjMode = 'favourites' | 'rediscover' | 'unplayed' | 'artist';
+
+const OLD = 14 * 24 * 3600_000;
+
+// A source that fails leaves the others to fill the mix.
+const or = <T>(p: Promise<T>, none: T) => p.catch(() => none);
+
+const shuffle = <T>(list: T[]) => [...list].sort(() => Math.random() - 0.5);
+
+const starredAndMost = async () => [
+  ...(await or(getStarred().then((s) => s.songs), [])),
+  ...(await or(getMostPlayedSongs(50), [])),
+];
+
+/** This device's plays and the other devices', without what a switched off server had. */
+async function history(): Promise<DjEntry[]> {
+  const mine = await readLog(key());
+  return mergeLogs([mine, ...others().map((d) => d.dj ?? [])]).filter((e) => here(e.song));
+}
+
+function here(song: Song): boolean {
   const account = useAuthStore.getState().auth;
-  const on = new Set(account ? extrasFor(account).map(serverKey) : []);
-  const here = (s: Song) => !account || !isForeign(s.id) || on.has(serverKey(route(account, s.id).auth));
-  const songs = djMix({
-    log: mergeLogs([log, ...others().map((d) => d.dj ?? [])]).filter((e) => fits(e.song) && here(e.song)),
-    favourites: favourites.filter(fits),
-    fresh: [...similar, ...random].filter(fits),
-  });
-  const chosen = songsToShuffle(songs);
+  if (!account || !isForeign(song.id)) return true;
+  return extrasFor(account).map(serverKey).includes(serverKey(route(account, song.id).auth));
+}
+
+async function play(songs: Song[], title: string): Promise<void> {
+  const once = [...new Map(songs.map((s) => [s.id, s])).values()].slice(0, DJ_LENGTH);
+  const chosen = songsToShuffle(once);
   const wanted = useSettings.getState().automix ? orderByTempo(chosen) : chosen;
   if (wanted.length === 0) {
     useToast.getState().show(tg("Couldn't load songs."));
     return;
   }
-  await usePlayerStore.getState().playQueue(wanted, 0, genre ? `${tg('DJ')}: ${genre}` : tg('DJ'));
+  await usePlayerStore.getState().playQueue(wanted, 0, title);
+}
+
+/** A new mix every time it is called, of one genre chip when one is given. */
+export async function playDj(chip?: GenreChip): Promise<void> {
+  // The library's own tags are what the server can be asked for.
+  const tags = chip?.tags.slice(0, 5);
+  const [log, favourites, random] = await Promise.all([
+    history(),
+    starredAndMost(),
+    tags
+      ? Promise.all(tags.map((tag) => or(getRandomSongs(Math.ceil(100 / tags.length), tag), []))).then((l) => l.flat())
+      : or(getRandomSongs(60), []),
+  ]);
+  const seeds = shuffle(favourites).slice(0, 3);
+  const similar = (await Promise.all(seeds.map((s) => or(getSimilarSongs(s.id, 10), [])))).flat();
+  const fits = (s: Song) => !chip || inChip(tagsOf(s), chip.name);
+  const songs = djMix({
+    log: log.filter((e) => fits(e.song)),
+    favourites: favourites.filter(fits),
+    fresh: [...similar, ...random].filter(fits),
+  });
+  await play(songs, chip ? `${tg('DJ')}: ${chip.name}` : tg('DJ'));
+}
+
+/** A mix picked by how you have listened, for libraries with poor tags. */
+export async function playDjMode(mode: DjMode, title: string): Promise<void> {
+  const log = await history();
+  const skipped = new Set(log.filter((e) => (e.skips ?? 0) >= 2).map((e) => e.song.id));
+  const recent = new Set(log.filter((e) => Date.now() - e.last < OLD).map((e) => e.song.id));
+  let songs: Song[] = [];
+  if (mode === 'favourites') {
+    songs = shuffle(await starredAndMost());
+  } else if (mode === 'rediscover') {
+    const old = log.filter((e) => Date.now() - e.last >= OLD).map((e) => e.song);
+    const starred = await or(getStarred().then((s) => s.songs), []);
+    songs = shuffle([...old, ...starred.filter((s) => !recent.has(s.id))]);
+  } else if (mode === 'unplayed') {
+    const heard = new Set(log.map((e) => e.song.id));
+    const random = await or(getRandomSongs(500), []);
+    songs = random.filter((s) => !s.playCount && !heard.has(s.id));
+  } else {
+    const { queue, index } = usePlayerStore.getState();
+    const seed = queue[index];
+    if (seed) songs = [seed, ...(await or(getSimilarSongs(seed.id, DJ_LENGTH * 2), []))];
+  }
+  await play(songs.filter((s) => !skipped.has(s.id)), title);
 }

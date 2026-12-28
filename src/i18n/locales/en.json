@@ -1348,5 +1348,12 @@
   "Blue": "Blue",
   "Purple": "Purple",
   "Pink": "Pink",
-  "Orange": "Orange"
+  "Orange": "Orange",
+  "Favourites": "Favourites",
+  "Rediscover": "Rediscover",
+  "More like {artist}": "More like {artist}",
+  "Unpin {name}": "Unpin {name}",
+  "Pin {name}": "Pin {name}",
+  "Hide {name}": "Hide {name}",
+  "Show all hidden chips": "Show all hidden chips"
 }

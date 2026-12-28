@@ -1,6 +1,6 @@
 /** Spotify-style Home: quick access tiles + album carousels. */
 import { newFromMine, newFromOthers } from '@/api/backend';
-import { playDj } from '@/lib/dj';
+import { DjButton } from '@/components/DjButton';
 import { discoveryPlaylists } from '@/lib/discovery';
 import { playBlend, shareTaste } from '@/lib/blend';
 import { extrasFor, useExtraServer, isForeign } from '@/lib/multiServer';
@@ -25,7 +25,6 @@ import {
   coverArtUrl,
   getAlbumList,
   getArtists,
-  getGenres,
   getRandomArtists,
   getPlaylists,
   getRandomSongs,
@@ -1140,44 +1139,6 @@ const HOME_ALBUM_CONFIG: Record<
   randomAlbums: { title: 'Random albums', type: 'random' },
 };
 
-function DjButton() {
-  const t = useT();
-  const on = useSettings((s) => s.smartDj);
-  const [busy, setBusy] = useState(false);
-  const { data: genres } = useQuery({ queryKey: ['genres'], queryFn: () => getGenres(), enabled: on });
-  if (!on) return null;
-  const top = [...(genres ?? [])].sort((a, b) => (b.songCount ?? 0) - (a.songCount ?? 0)).slice(0, 8);
-  const play = (genre?: string) => {
-    if (busy) return;
-    setBusy(true);
-    void playDj(genre).finally(() => setBusy(false));
-  };
-  return (
-    <View style={styles.dj}>
-      <Pressable accessibilityRole="button" disabled={busy} onPress={() => play()} style={styles.djMain}>
-        {busy ? <ActivityIndicator color={colors.accent} /> : <Icon name="shuffle" size={24} color={colors.accent} />}
-        <View style={styles.djText}>
-          <Text style={styles.scanTitle}>{t('DJ')}</Text>
-          <Text style={styles.djHint} numberOfLines={2}>
-            {t('A new mix from your library every time')}
-          </Text>
-        </View>
-      </Pressable>
-      {top.length > 0 ? (
-        <View style={styles.djGenres}>
-          {top.map((g) => (
-            <Pressable key={g.value} accessibilityRole="button" onPress={() => play(g.value)} style={styles.djGenre}>
-              <Text style={styles.djHint} numberOfLines={1}>
-                {g.value}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
 function BlendButton() {
   const t = useT();
   const on = useSettings((s) => s.blend);
@@ -1654,13 +1615,6 @@ const styles = themed((colors) => ({
   },
   djMain: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   djText: { flex: 1 },
-  djGenres: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  djGenre: {
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    backgroundColor: colors.cardHighlight,
-  },
   djHint: { color: colors.textSecondary, fontSize: fontSize.sm },
   scanBarTrack: {
     width: '100%',

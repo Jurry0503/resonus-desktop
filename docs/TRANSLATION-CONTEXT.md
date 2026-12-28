@@ -5,7 +5,7 @@
      `src/i18n/context.jsonc`, and where a string shows up is read off the
      code, so both are fixed at the source and this page follows. -->
 
-Every string the app can show, under the screen it shows up on. 1350 of them.
+Every string the app can show, under the screen it shows up on. 1357 of them.
 The second column is only filled in where the English is ambiguous on its own.
 If one tripped you up and the column is empty, that is worth telling us, and
 the answer goes into `src/i18n/context.jsonc` where the next translator of the
@@ -450,6 +450,7 @@ you are actually typing into, which is easier than reading it here.
 | `Continue queue` | Plays a saved queue from where it was left |
 | `Couldn't reach the server. Check your connection.` | Error on Home when the server does not answer at all |
 | `DJ` |  |
+| `Favourites` |  |
 | `Good afternoon` | Home's greeting. The hours it changes at are part of the language too, see TRANSLATING.md |
 | `Good evening` | Home's greeting. The hours it changes at are part of the language too, see TRANSLATING.md |
 | `Good morning` | Home's greeting. The hours it changes at are part of the language too, see TRANSLATING.md |
@@ -457,12 +458,15 @@ you are actually typing into, which is easier than reading it here.
 | `HAPPENING NOW` | Small capitals on the Home card of a Jam open on the server right now |
 | `Hidden. Your Wrapped is still in Settings.` | Notice after dismissing the Wrapped card on Home |
 | `Hide` | Closes the Wrapped card on Home until next year |
+| `Hide {name}` |  |
 | `Join` | Button: join a Jam |
 | `Left on {player}` | Same card, when that app is no longer playing but its queue is the last one saved: where the person left off. {player} is the app's name |
 | `Loading covers…` | Still pulling the pictures out of the phone's own files |
 | `Looking for music…` | Reading the phone's own files, before anything can be shown |
+| `More like {artist}` |  |
 | `Most played albums` | A section of Home: the records played most |
 | `Most played songs` | A section of Home: the songs played most, as songs |
+| `Never played` |  |
 | `New from my library` |  |
 | `New from your friend` |  |
 | `New on other servers` |  |
@@ -470,6 +474,7 @@ you are actually typing into, which is easier than reading it here.
 | `New releases` | Home shelf and album sort: albums by the year they came out, newest first. Not "Recently added", which is when the server got hold of them |
 | `Next episode` | A section of Home, and its switch in settings: a sideways carousel of the shows you hearted — per show its two newest episodes, not fully listened yet, and behind them its episodes started but not finished. Not the track up next in the queue |
 | `Paused on {player}` | Same card as `Playing on {player}`, while that player has the song paused |
+| `Pin {name}` |  |
 | `Play here` | Button on that card: takes the song and the queue over to this phone |
 | `Playing on {player}` | Heading of the card at the top of Home: a song playing right now in another app or on another device of the same account. {player} is that app's name, like Feishin |
 | `Radios` | Section on Home: mixes the app builds around an artist. Not internet stations, which are `Radio` |
@@ -478,10 +483,13 @@ you are actually typing into, which is easier than reading it here.
 | `Random songs` | A section of Home: songs picked at random from the library |
 | `Recent episodes` | A section of Home, and its switch in settings: the newest episodes of the shows you keep, by the date the publisher gave them. Not episodes you listened to |
 | `Recently played songs` | Section on Home. The songs themselves, where `Recently played` is albums |
+| `Rediscover` |  |
 | `Remote only` | Option in a Jam: this phone plays nothing, it adds songs and votes. Also said of whoever joined that way. Keep it short: it is a button |
 | `Saved queue` |  |
 | `Saved queues` | Section on Home: lists of songs you were playing, kept to go back to later |
 | `Scanning your music…` | Going through the phone's own files |
+| `Show all hidden chips` |  |
+| `Unpin {name}` |  |
 | `Weekly discovery` |  |
 | `Your {year} Wrapped` | Card on Home and screen title: a poster of the year's top artists and songs. Keep 'Wrapped' as is, it is the name people know these recaps by |
 | `Your {year} Wrapped is here` | Card on Home announcing the year's Wrapped. Keep 'Wrapped' as is |

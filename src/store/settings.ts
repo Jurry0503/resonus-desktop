@@ -1400,6 +1400,9 @@ interface SettingsState extends Omit<AutoSetters, CustomSetter> {
   showGreeting: boolean;
   /** The DJ button on Home. */
   smartDj: boolean;
+  /** DJ chips kept first, and ones not shown: genre names or "@mode". */
+  djPinned: string[];
+  djHidden: string[];
   /** A row on Home with the playlists Explo made for this listener. */
   weeklyDiscovery: boolean;
   /** A Blend button on Home. Off until asked for: it shares favourites on the server. */
@@ -1773,6 +1776,8 @@ const DEFAULTS = {
   quickGridSize: 8,
   showGreeting: false,
   smartDj: true,
+  djPinned: [] as string[],
+  djHidden: [] as string[],
   weeklyDiscovery: true,
   blend: false,
   getMusic: false,
@@ -2377,6 +2382,10 @@ function applySaved(raw: unknown, set: (partial: Partial<SettingsState>) => void
     const own = { background: hex(parsed.customBackground), card: hex(parsed.customCard), text: hex(parsed.customText) };
     set({ customBackground: own.background, customCard: own.card, customText: own.text });
     applyCustomColors(own);
+  }
+  for (const list of ['djPinned', 'djHidden'] as const) {
+    const names = parsed[list];
+    if (Array.isArray(names)) set({ [list]: names.filter((n): n is string => typeof n === 'string') });
   }
   if (typeof parsed.backdropPhoto === 'string') set({ backdropPhoto: parsed.backdropPhoto });
   if (/^#[0-9a-f]{6}$/i.test(String(parsed.backdropColor))) set({ backdropColor: parsed.backdropColor });
