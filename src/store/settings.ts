@@ -18,6 +18,7 @@ import {
   applyAccents,
   applyBackdrop,
   applyBackgroundTint,
+  applyCustomColors,
   applyBorderStyle,
   applyTextScale,
   applyPureBlack,
@@ -28,6 +29,8 @@ import {
   PLAIN_ACCENT,
   isThemePreference,
   type BackgroundTint,
+  customMode,
+  type CustomColors,
   type BorderStyle,
   type ThemeMode,
   type ThemePreference,
@@ -1507,6 +1510,10 @@ interface SettingsState extends Omit<AutoSetters, CustomSetter> {
   pureBlack: boolean;
   /** The hue in the dark appearance's greys. */
   backgroundTint: BackgroundTint;
+  /** Own colours ('' = the theme's). Set together, through `setThemeColors`. */
+  customBackground: string;
+  customCard: string;
+  customText: string;
   /** What is behind the screens: nothing, a photo or a colour (see `Backdrop`). */
   backdrop: BackdropKind;
   /** The photo's file name (see `lib/backdrop`). */
@@ -1555,6 +1562,7 @@ interface SettingsState extends Omit<AutoSetters, CustomSetter> {
   setThemeDarkFrom: (hour: number) => void;
   setPureBlack: (value: boolean) => void;
   setBackgroundTint: (value: BackgroundTint) => void;
+  setThemeColors: (value: CustomColors) => void;
   setBackdrop: (value: BackdropKind) => void;
   setBorderStyle: (value: BorderStyle) => void;
   setTextSize: (value: TextSize) => void;
@@ -1835,6 +1843,9 @@ const DEFAULTS = {
   themeLightFrom: 7,
   themeDarkFrom: 21,
   pureBlack: false,
+  customBackground: '',
+  customCard: '',
+  customText: '',
   backgroundTint: 'blue' as BackgroundTint,
   backdrop: 'none' as BackdropKind,
   backdropPhoto: null as string | null,
@@ -1890,6 +1901,7 @@ function applyFactoryLook() {
   applyPureBlack(DEFAULTS.pureBlack);
   applyBackgroundTint(DEFAULTS.backgroundTint);
   applyBackdrop(false);
+  applyCustomColors({ background: '', card: '', text: '' });
   applyBorderStyle(DEFAULTS.borderStyle);
   applyTextScale(TEXT_SCALE[DEFAULTS.textSize]);
 }
@@ -2360,6 +2372,12 @@ function applySaved(raw: unknown, set: (partial: Partial<SettingsState>) => void
     set({ backgroundTint: parsed.backgroundTint });
     applyBackgroundTint(parsed.backgroundTint);
   }
+  {
+    const hex = (v: unknown) => (typeof v === 'string' && isHexColor(v) ? v : '');
+    const own = { background: hex(parsed.customBackground), card: hex(parsed.customCard), text: hex(parsed.customText) };
+    set({ customBackground: own.background, customCard: own.card, customText: own.text });
+    applyCustomColors(own);
+  }
   if (typeof parsed.backdropPhoto === 'string') set({ backdropPhoto: parsed.backdropPhoto });
   if (/^#[0-9a-f]{6}$/i.test(String(parsed.backdropColor))) set({ backdropColor: parsed.backdropColor });
   if (parsed.backdropColorStyle === 'plain') set({ backdropColorStyle: 'plain' });
@@ -2563,6 +2581,18 @@ export const useSettings = create<SettingsState>((set, get) => ({
   setBackgroundTint: (backgroundTint) => {
     applyBackgroundTint(backgroundTint);
     set({ backgroundTint });
+    persist(snapshot(get));
+  },
+
+  setThemeColors: (own) => {
+    set({ customBackground: own.background, customCard: own.card, customText: own.text });
+    applyCustomColors(own);
+    // Colours made for a dark page need the dark appearance, and the other way.
+    const mode = customMode(own);
+    if (mode) {
+      set({ themeMode: mode });
+      applyThemePreference(mode);
+    }
     persist(snapshot(get));
   },
 

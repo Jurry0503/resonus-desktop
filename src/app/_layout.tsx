@@ -491,6 +491,7 @@ export default function RootLayout() {
                 <Stack.Screen name="settings/player" />
                 <Stack.Screen name="settings/language" />
                 <Stack.Screen name="settings/personalization" />
+                <Stack.Screen name="settings/themes" />
                 <Stack.Screen name="settings/home-navigation" />
                 <Stack.Screen name="settings/equalizer" />
                 <Stack.Screen name="settings/scrobbling" />

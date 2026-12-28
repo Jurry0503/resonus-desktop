@@ -1963,5 +1963,19 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     "path": [
       "Connected services"
     ]
+  },
+  {
+    "label": "Themes",
+    "screen": "themes",
+    "root": "themes",
+    "path": []
+  },
+  {
+    "label": "Remove my colors",
+    "screen": "themes",
+    "root": "themes",
+    "path": [
+      "Themes"
+    ]
   }
 ];

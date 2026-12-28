@@ -1328,5 +1328,17 @@
   "License": "License",
   "From the original app": "From the original app",
   "Copied": "Copied",
-  "Copy error details": "Copy error details"
+  "Copy error details": "Copy error details",
+  "Themes": "Themes",
+  "Presets, player style, your own colors": "Presets, player style, your own colors",
+  "Presets": "Presets",
+  "Player style": "Player style",
+  "Classic": "Classic",
+  "Full cover": "Full cover",
+  "Your own colors": "Your own colors",
+  "Background color": "Background color",
+  "Card color": "Card color",
+  "Text color": "Text color",
+  "From the theme": "From the theme",
+  "Remove my colors": "Remove my colors"
 }

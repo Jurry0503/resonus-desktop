@@ -127,6 +127,13 @@ export default function SettingsScreen({ asTab = false }: { asTab?: boolean }) {
       hint: t('Scrobbling, Discord'),
       icon: 'share-social-outline' as const,
     },
+    {
+      key: 'themes',
+      group: 'look' as const,
+      title: 'Themes',
+      hint: t('Presets, player style, your own colors'),
+      icon: 'sparkles-outline' as const,
+    },
     // Theme and font are chips of Appearance, beside an album page.
     {
       key: 'personalization',

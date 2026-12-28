@@ -5,7 +5,7 @@
      `src/i18n/context.jsonc`, and where a string shows up is read off the
      code, so both are fixed at the source and this page follows. -->
 
-Every string the app can show, under the screen it shows up on. 1330 of them.
+Every string the app can show, under the screen it shows up on. 1342 of them.
 The second column is only filled in where the English is ambiguous on its own.
 If one tripped you up and the column is empty, that is worth telling us, and
 the answer goes into `src/i18n/context.jsonc` where the next translator of the
@@ -850,6 +850,7 @@ you are actually typing into, which is easier than reading it here.
 | `Other servers, listening stats, smart playlists` |  |
 | `Play too` |  |
 | `Playing too` |  |
+| `Presets, player style, your own colors` |  |
 | `Profiles` | Title of the sheet listing saved profiles. |
 | `Quick grid` | The grid of shortcut tiles on Home |
 | `Remove profile?` | Dialog title: take a saved account off this phone |
@@ -1318,7 +1319,6 @@ you are actually typing into, which is easier than reading it here.
 | `Full-bleed album artwork` | Album detail layout: cover spans the screen width and fades into the background; not an audio effect. |
 | `Gestures` | Chip: what swiping a song left or right does |
 | `Gradient` | One of the values of “Navigation bar style” |
-| `Hex code` | A colour written as #RRGGBB |
 | `Hide` | Closes the Wrapped card on Home until next year |
 | `Intensity` | How strongly the photo or colour behind the app shows |
 | `Light` | The light appearance, in Settings › Theme |
@@ -1588,6 +1588,24 @@ you are actually typing into, which is easier than reading it here.
 | `Waiting for something to play.` | State of the Discord link: connected, and no song is playing yet |
 | `What comes after “Listening to” on top of your profile card.` | The line under “Card title”, explaining it |
 | `When a song counts as played` | How much of a song has to be heard before it is scrobbled |
+
+## Settings › Themes
+
+| String | What it is |
+| --- | --- |
+| `Background color` |  |
+| `Card color` |  |
+| `Classic` |  |
+| `Custom color` |  |
+| `From the theme` |  |
+| `Full cover` |  |
+| `Hex code` | A colour written as #RRGGBB |
+| `Player style` |  |
+| `Presets` |  |
+| `Remove my colors` |  |
+| `Text color` |  |
+| `Themes` |  |
+| `Your own colors` |  |
 
 ## Share card
 
