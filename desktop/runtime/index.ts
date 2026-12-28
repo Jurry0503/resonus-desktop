@@ -103,7 +103,27 @@ function typing(target: EventTarget | null): boolean {
   );
 }
 
+/**
+ * The keyboard's media keys, while the window has them. Where the desktop takes
+ * them itself they arrive through MPRIS and never reach the page; where nothing
+ * does (a bare window manager) they land here. Not on Windows: its media
+ * controls get them whether the window has focus or not, and handling them
+ * twice would pause and play again in one press.
+ */
+function onMediaKey(e: KeyboardEvent): boolean {
+  if (!navigator.userAgent.includes('Linux') || !useDesktopSettings.getState().settings.mpris) return false;
+  // By `code`: `key` says play or pause depending on the keyboard.
+  const cmd = (
+    { MediaPlayPause: 'toggle', MediaStop: 'pause', MediaTrackNext: 'next', MediaTrackPrevious: 'previous' } as const
+  )[e.code as 'MediaPlayPause'];
+  if (!cmd) return false;
+  e.preventDefault();
+  if (!e.repeat) run({ cmd });
+  return true;
+}
+
 function onKey(e: KeyboardEvent) {
+  if (onMediaKey(e)) return;
   // F5 and Ctrl+R: not a page reload (that would drop the music), a refresh.
   if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r')) {
     e.preventDefault();

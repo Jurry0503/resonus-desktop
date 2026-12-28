@@ -21,3 +21,10 @@ optimization off for Resonus if the alarm is late.
 ## Something went wrong
 
 Press **Copy error details** on that screen and paste it into an issue.
+
+## The keyboard's play/pause key does nothing
+
+Check Settings › Desktop › Media keys and media controls. If another player or a
+video in a browser is open, the key may go to that one. On Linux window managers
+without their own media key handling (Hyprland, Sway, i3), bind the key to
+`playerctl play-pause` to use it while the window is in the background.
