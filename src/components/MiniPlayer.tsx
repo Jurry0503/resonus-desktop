@@ -21,20 +21,23 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { COVER, canGoIntoPlaylist, songCoverUrl, type Song } from '@/api/data';
 import { episodeHeart, heartedSong } from '@/api/podcasts';
+import { stationLook, stationOf } from '@/lib/stationLook';
 import { usePodcastFavoriteIds } from '@/lib/podcastFavorites';
-import { useDominantColor } from '@/hooks/useDominantColor';
+import { tintForMode, useDominantColor } from '@/hooks/useDominantColor';
 import { useFavoriteIds } from '@/hooks/useFavoriteIds';
+import { usePlayGlyph } from '@/hooks/usePlayGlyph';
 import { useT } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { router } from 'expo-router';
 import { playerOnTop, revealOffset } from '@/lib/playerReveal';
 import { pushOnce } from '@/lib/pushOnce';
+import { usePlaying } from '@/store/jam';
 import { currentSong, useLiveInfo, usePlayerStore } from '@/store/player';
 import { usePlaylistPicker } from '@/store/playlistPicker';
 import { CONTENT_MAX_WIDTH, useScreenSize } from '@/hooks/useScreenSize';
 import { useSettings } from '@/store/settings';
 import { useToast } from '@/store/toast';
-import { colors, fontSize, PILL_RADIUS, radius, restyled, spacing, themed } from '@/theme';
+import { colors, fontSize, PILL_RADIUS, radius, restyled, spacing, themed, useThemeMode } from '@/theme';
 import { motion } from '@/theme/motion';
 import { BarBlur, useBarBlur } from './BarBlur';
 import { Cover } from './Cover';
@@ -75,8 +78,8 @@ export function MiniPlayer({ active = true }: { active?: boolean }) {
   // A radio saying what it plays says it here too: down here there is only room
   // for the track and whoever is playing it, so the station stays in the player.
   const live = useLiveInfo(song);
-  const isPlaying = usePlayerStore((s) => s.isPlaying);
-  const isBuffering = usePlayerStore((s) => s.isBuffering);
+  const isPlaying = usePlaying();
+  const playGlyph = usePlayGlyph();
   const toggle = usePlayerStore((s) => s.toggle);
   const next = usePlayerStore((s) => s.next);
   const previous = usePlayerStore((s) => s.previous);
@@ -192,7 +195,11 @@ export function MiniPlayer({ active = true }: { active?: boolean }) {
   const colorSource = song
     ? songCoverUrl(song, COVER.card)
     : undefined;
-  const dominant = useDominantColor(miniColor ? colorSource : undefined);
+  const coverTint = useDominantColor(miniColor ? colorSource : undefined);
+  const mode = useThemeMode();
+  // A station with no logo: the color of its drawing.
+  const drawn = cover ? undefined : stationOf(song);
+  const dominant = drawn ? tintForMode(stationLook(drawn).body, mode) : coverTint;
   const bg = miniColor ? dominant : colors.surfaceHighlight;
   const blur = useBarBlur('miniPlayer');
   const pills = useSettings((s) => s.miniPlayerPills);
@@ -237,12 +244,13 @@ export function MiniPlayer({ active = true }: { active?: boolean }) {
         >
           {blur ? <BarBlur tint={bg} alpha={0.55} /> : null}
       <Animated.View style={[styles.details, detailsStyle]}>
-        <Cover uri={cover} size={44} autoplay={active} placeholderIcon={song.url ? 'radio' : 'musical-notes'} />
+        <Cover uri={cover} size={44} autoplay={active} station={stationOf(song)} />
         <View style={styles.info}>
           <MarqueeText
             text={live?.title ?? song.title}
             style={styles.title}
             enabled={marqueeTitles}
+            active={isPlaying}
           />
           {live?.artist ?? song.artist ? (
             <Text style={styles.artist} numberOfLines={1}>
@@ -296,11 +304,11 @@ export function MiniPlayer({ active = true }: { active?: boolean }) {
             });
         }}
       >
-        {isBuffering ? (
+        {playGlyph.glyph === 'spinner' ? (
           <ActivityIndicator size="small" color={colors.text} style={styles.spinner} />
         ) : (
           <Icon
-            name={isPlaying ? 'pause' : 'play'}
+            name={playGlyph.glyph}
             size={28}
             color={colors.text}
           />

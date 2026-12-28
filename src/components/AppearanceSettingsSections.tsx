@@ -69,6 +69,8 @@ export function ListSettings() {
   const setShowExplicitTag = useSettings((s) => s.setShowExplicitTag);
   const showPlaylistDescription = useSettings((s) => s.showPlaylistDescription);
   const setShowPlaylistDescription = useSettings((s) => s.setShowPlaylistDescription);
+  const playlistCoverColor = useSettings((s) => s.playlistCoverColor);
+  const setPlaylistCoverColor = useSettings((s) => s.setPlaylistCoverColor);
   const listDensity = useSettings((s) => s.listDensity);
   const setListDensity = useSettings((s) => s.setListDensity);
   return (
@@ -91,6 +93,7 @@ export function ListSettings() {
           { label: t('Show explicit tag'), value: showExplicitTag, onChange: setShowExplicitTag },
           { label: t('Show file quality'), value: showQualityTag, onChange: setShowQualityTag },
           { label: t('Show description'), value: showPlaylistDescription, onChange: setShowPlaylistDescription },
+          { label: t('Playlist cover color'), value: playlistCoverColor, onChange: setPlaylistCoverColor },
         ]}
       />
     </SettingsGroup>
@@ -110,6 +113,9 @@ export function AlbumPageSettings() {
   const setAlbumFullBleed = useSettings((s) => s.setAlbumFullBleed);
   const albumBlurredCover = useSettings((s) => s.albumBlurredCover);
   const setAlbumBlurredCover = useSettings((s) => s.setAlbumBlurredCover);
+  const albumCoverColor = useSettings((s) => s.albumCoverColor);
+  const setAlbumCoverColor = useSettings((s) => s.setAlbumCoverColor);
+  const blurred = albumBlurredCover && !albumFullBleed;
   const albumVersion = useSettings((s) => s.albumVersion);
   const setAlbumVersion = useSettings((s) => s.setAlbumVersion);
   return (
@@ -133,10 +139,12 @@ export function AlbumPageSettings() {
           // The wide cover already fills the top with its own colour.
           {
             label: t('Blurred cover background'),
-            value: albumBlurredCover && !albumFullBleed,
+            value: blurred,
             onChange: setAlbumBlurredCover,
             disabled: albumFullBleed,
           },
+          // The blurred cover takes its place.
+          { label: t('Cover color'), value: albumCoverColor && !blurred, onChange: setAlbumCoverColor, disabled: blurred },
         ]}
       />
     </SettingsGroup>

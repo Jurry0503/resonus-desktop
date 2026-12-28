@@ -13,6 +13,10 @@ import { AppState } from 'react-native';
 import { mark } from '@/lib/perfLog';
 import { syncDevices } from '@/lib/dj';
 import { saveWeekly, useAutoDownloads } from '@/store/autoDownloads';
+import { profileScopeId, useAuthStore } from '@/store/auth';
+import { jobScope, loadDownloadJobs } from '@/store/downloadJobs';
+import { useDownloads } from '@/store/downloads';
+import { useNetworkType } from '@/store/networkType';
 import { useSettings, type DefaultTab } from '@/store/settings';
 import { refreshAutoDownloadShows } from '@/api/podcasts';
 
@@ -83,6 +87,7 @@ export function AppStartupTab() {
       // another client while the app was in the background).
       if (state === 'active') {
         void useAutoDownloads.getState().reconcileAll();
+        void useDownloads.getState().resumeDownloads();
         void refreshAutoDownloadShows().catch(() => {});
       }
       // Both ways: on coming back to read, on leaving to leave this session's.
@@ -94,6 +99,21 @@ export function AppStartupTab() {
       sub.remove();
     };
   }, []);
+
+  // What was cut short goes on once there is something to go on with: the
+  // catalog read, the server back, off mobile data.
+  const offline = useAuthStore((s) => s.offline);
+  const profile = profileScopeId();
+  const ready = useDownloads((s) => s.hydrated);
+  const { cellular, connected } = useNetworkType();
+  useEffect(() => {
+    // Known at once, for the screen that lists them; under way a little later,
+    // out of the way of the start and of a network that has only just come up.
+    void loadDownloadJobs(jobScope());
+    if (!ready || !connected) return;
+    const timer = setTimeout(() => void useDownloads.getState().resumeDownloads(), 5000);
+    return () => clearTimeout(timer);
+  }, [ready, offline, profile, cellular, connected]);
 
   return null;
 }

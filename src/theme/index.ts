@@ -24,9 +24,13 @@ import { Appearance, AppState, Platform } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 
 import { setTextScale } from '@/lib/appFont';
+import { art } from '@/lib/artPalette';
 
-/** Default accent (Spotify green). */
-export const DEFAULT_ACCENT = '#1DB954';
+/** The accent the app comes in. */
+export const DEFAULT_ACCENT: string = art.mint;
+
+/** No colour at all: white, and black in the light appearance. */
+export const PLAIN_ACCENT = '#FFFFFF';
 
 /** The two appearances. Dark is what the app has always looked like. */
 export type ThemeMode = 'dark' | 'light';
@@ -85,6 +89,11 @@ export interface Palette {
   textTime: string;
   /** The accent, for fills (play button, active dot, switch track). */
   accent: string;
+  /** The accent is black or white, so it says nothing by colour: what only the
+   *  accent marks needs something else too (see `markedText` and `OnDot`). */
+  accentPlain: boolean;
+  /** The knob of a switch that is on. */
+  knobOn: string;
   /** The accent while pressed. */
   accentPressed: string;
   /**
@@ -94,7 +103,7 @@ export interface Palette {
    */
   accentVivid: string;
   /**
-   * The app's own green, independent of whatever accent is picked. The login
+   * The app's own mint, independent of whatever accent is picked. The login
    * screen uses it, because there the accent may still be the one belonging to
    * a profile that is not open yet. Darkened for the light appearance by the
    * same rule as the accent.
@@ -167,14 +176,12 @@ export interface Palette {
   shadow: string;
   /** Destructive actions. */
   danger: string;
-  /** "It worked" state, independent of the configurable accent. */
-  success: string;
 }
 
 /** The colours each appearance sets; the accent-derived ones come from `rebuild`. */
 type BasePalette = Omit<
   Palette,
-  'accent' | 'accentPressed' | 'accentVivid' | 'onAccent' | 'brand' | 'page' | 'card' | 'cardHighlight'
+  'accent' | 'accentPlain' | 'knobOn' | 'accentPressed' | 'accentVivid' | 'onAccent' | 'brand' | 'page' | 'card' | 'cardHighlight'
 >;
 
 /** The dark appearance, on greys with a touch of blue: a neutral grey reads flat. */
@@ -200,11 +207,10 @@ const DARK: BasePalette = {
   // Replaced by the background of the shade in force (see `rebuild`).
   playerPlain: '#3a4042',
   mediaTrack: 'rgba(255,255,255,0.35)',
-  control: '#2B2D34',
+  control: '#4B4C52',
   knob: '#FFFFFF',
   shadow: '#000000',
   danger: '#E03131',
-  success: '#2F9E44',
 };
 
 /**
@@ -242,7 +248,7 @@ export const BACKGROUND_TINTS: Record<BackgroundTint, { dark: TintGreys; light: 
       surface: '#1E2026',
       surfaceHighlight: '#2A2C33',
       border: '#2B2D34',
-      control: '#2B2D34',
+      control: '#4B4C52',
       snackbar: '#30323A',
       veil: 'rgba(20,22,25,0.6)',
       textSecondary: '#A0A3AB',
@@ -265,7 +271,7 @@ export const BACKGROUND_TINTS: Record<BackgroundTint, { dark: TintGreys; light: 
       surface: '#1C1C1C',
       surfaceHighlight: '#282828',
       border: '#2A2A2A',
-      control: '#2A2A2A',
+      control: '#4A4A4A',
       snackbar: '#2E2E2E',
       veil: 'rgba(18,18,18,0.6)',
       textSecondary: '#B3B3B3',
@@ -287,7 +293,7 @@ export const BACKGROUND_TINTS: Record<BackgroundTint, { dark: TintGreys; light: 
       surface: '#211D27',
       surfaceHighlight: '#2E2935',
       border: '#302B37',
-      control: '#302B37',
+      control: '#4F4B55',
       snackbar: '#34303B',
       veil: 'rgba(23,20,28,0.6)',
       textSecondary: '#A7A1B0',
@@ -311,7 +317,7 @@ export const BACKGROUND_TINTS: Record<BackgroundTint, { dark: TintGreys; light: 
       surface: '#1C221E',
       surfaceHighlight: '#28302A',
       border: '#2A322C',
-      control: '#2A322C',
+      control: '#4A514C',
       snackbar: '#2F3731',
       veil: 'rgba(19,24,21,0.6)',
       textSecondary: '#9FA8A2',
@@ -335,7 +341,7 @@ export const BACKGROUND_TINTS: Record<BackgroundTint, { dark: TintGreys; light: 
       surface: '#221E1A',
       surfaceHighlight: '#2F2A25',
       border: '#312C27',
-      control: '#312C27',
+      control: '#504C47',
       snackbar: '#36312B',
       veil: 'rgba(24,21,18,0.6)',
       textSecondary: '#AAA39B',
@@ -359,7 +365,7 @@ export const BACKGROUND_TINTS: Record<BackgroundTint, { dark: TintGreys; light: 
       surface: '#1D2726',
       surfaceHighlight: '#293534',
       border: '#2B3736',
-      control: '#2B3736',
+      control: '#4B5554',
       snackbar: '#303B3A',
       veil: 'rgba(20,28,27,0.6)',
       textSecondary: '#A1B0AF',
@@ -383,7 +389,7 @@ export const BACKGROUND_TINTS: Record<BackgroundTint, { dark: TintGreys; light: 
       surface: '#271D20',
       surfaceHighlight: '#35292D',
       border: '#372B2F',
-      control: '#372B2F',
+      control: '#554B4E',
       snackbar: '#3B3034',
       veil: 'rgba(28,20,23,0.6)',
       textSecondary: '#B0A1A6',
@@ -407,7 +413,7 @@ export const BACKGROUND_TINTS: Record<BackgroundTint, { dark: TintGreys; light: 
       surface: '#24271D',
       surfaceHighlight: '#323529',
       border: '#34372B',
-      control: '#34372B',
+      control: '#52554B',
       snackbar: '#383B30',
       veil: 'rgba(26,28,20,0.6)',
       textSecondary: '#ACB0A1',
@@ -443,7 +449,7 @@ const BLACK: BasePalette = {
   border: '#1E1E1E',
   snackbar: '#222222',
   veil: 'rgba(0,0,0,0.6)',
-  control: '#222222',
+  control: '#434343',
 };
 
 /**
@@ -453,8 +459,8 @@ const BLACK: BasePalette = {
  * page is the lighter of the two and the cards sit slightly under it, which is
  * the way round every light music app does it. The greys are spaced so
  * `textSecondary` and `textMuted` still read as two different things against
- * white (6.6:1 and 3.7:1), and `danger` and `success` are darkened until they
- * clear 4.5:1 there, which the dark theme's versions do not.
+ * white (6.6:1 and 3.7:1), and `danger` is darkened until it
+ * clears 4.5:1 there, which the dark theme's version does not.
  */
 const LIGHT: BasePalette = {
   background: '#FFFFFF',
@@ -481,7 +487,6 @@ const LIGHT: BasePalette = {
   knob: '#FFFFFF',
   shadow: '#000000',
   danger: '#C92A2A',
-  success: '#287F38',
 };
 
 /** Parses `#rrggbb` into its three channels. Returns null for anything else. */
@@ -582,6 +587,8 @@ export const colors: Palette = {
   card: DARK.surface,
   cardHighlight: DARK.surfaceHighlight,
   accent: DEFAULT_ACCENT,
+  accentPlain: false,
+  knobOn: DARK.knob,
   accentPressed: darken(DEFAULT_ACCENT),
   accentVivid: DEFAULT_ACCENT,
   brand: DEFAULT_ACCENT,
@@ -634,7 +641,8 @@ function rebuild(): void {
   // a palette colour is already fine as picked, and a dark custom one is
   // lifted. `onAccent` follows from that: black on the vivid accent, white on
   // the darkened one.
-  const accent = readableOn(picked, light ? LIGHT.background : base.background);
+  const plain = picked.toUpperCase() === PLAIN_ACCENT;
+  const accent = plain ? base.text : readableOn(picked, light ? LIGHT.background : base.background);
   Object.assign(colors, base, backdrop ? overBackdrop(base, light) : {
     page: base.background,
     card: base.surface,
@@ -643,6 +651,8 @@ function rebuild(): void {
     // See `playerPlain`: the page itself under the dark appearances.
     playerPlain: light ? base.playerPlain : base.background,
     accent,
+    accentPlain: plain,
+    knobOn: plain && !light ? '#6B6E78' : base.knob,
     accentPressed: darken(accent),
     accentVivid: picked,
     brand: light ? readableOn(DEFAULT_ACCENT, LIGHT.background) : DEFAULT_ACCENT,
@@ -650,6 +660,11 @@ function rebuild(): void {
   });
   version += 1;
   for (const listener of listeners) listener();
+}
+
+/** How a title says it is the one playing, or a choice the one taken. */
+export function markedText(): TextStyle {
+  return colors.accentPlain ? { color: colors.accent, fontWeight: '700' } : { color: colors.accent };
 }
 
 /** Hot-swaps both accents (accent + its "pressed" variant). Both at once, so

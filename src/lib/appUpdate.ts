@@ -16,6 +16,8 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
 import { newestApk, type GithubRelease } from './apkRelease';
+import { withDeadline } from '@/api/deadline';
+
 import { parseReleaseNotes, type ReleaseNotes } from './releaseNotes';
 import { getItem, setItem } from './storage';
 
@@ -43,6 +45,8 @@ export const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`;
  */
 const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 const LAST_CHECK_KEY = 'update_last_check';
+/** How long GitHub gets to answer. */
+export const GITHUB_MS = 15_000;
 
 export interface Release {
   /** As shown: "build 50". */
@@ -127,11 +131,17 @@ export function currentLabel(): string {
  * worse than no answer.
  */
 async function fetchLatest(): Promise<Release | null> {
-  const res = await fetch(RELEASES_API, {
-    headers: { Accept: 'application/vnd.github+json' },
+  // With a limit: one that never answers kept the button on "checking", and
+  // no other check could start until the app was closed.
+  const releases = await withDeadline(GITHUB_MS, async (signal) => {
+    const res = await fetch(RELEASES_API, {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal,
+    });
+    if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+    return (await res.json()) as GithubRelease[];
   });
-  if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
-  const found = newestApk((await res.json()) as GithubRelease[]);
+  const found = newestApk(releases);
   if (!found) return null;
   return {
     version: `build ${found.build}`,

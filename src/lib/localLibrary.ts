@@ -33,12 +33,14 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 
 import { type Song } from '@/api/subsonic';
 import { bump } from '@/lib/perfLog';
+import { folderSetKey } from '@/lib/profileIdentity';
 import { useScanProgress } from '@/store/scanProgress';
 import { isFlac, isMp4, readFlacTags, readMp4Tags } from './containerTags';
 import { base64ToUint8, parseID3, type ID3Tags } from './id3';
 import * as Db from './localDb';
 import { getItem, setItem } from './storage';
 import { songNeedsReread } from './songReread';
+import { decodeUri } from './localPaths';
 
 const AUDIO_EXT = /\.(mp3|flac|m4a|aac|ogg|opus|wav|wma|alac|aif|aiff)$/i;
 
@@ -410,14 +412,14 @@ export function urlExtension(url: string | undefined, fallback: string): string 
 
 /** A readable folder name out of its SAF URI, without the [year] prefix. */
 export function folderNameFromUri(dirUri: string): string {
-  const decoded = decodeURIComponent(dirUri);
+  const decoded = decodeUri(dirUri);
   const last = (decoded.split('/').pop() ?? decoded).split(':').pop() ?? decoded;
   return last.replace(/^\[\d{4}\]\s*/, '').trim() || last;
 }
 
 /** The folder a `file://` file sits in, for device mode. */
 function parentDirOf(uri: string): string | null {
-  const decoded = decodeURIComponent(uri);
+  const decoded = decodeUri(uri);
   const idx = decoded.lastIndexOf('/');
   if (idx <= 0) return null;
   return decoded.slice(0, idx);
@@ -584,7 +586,7 @@ interface ScanArt {
 /** Copies an image found beside the music into the covers folder: the car's
  *  bridge and the notification only read `file://`. */
 async function importImage(uri: string): Promise<string | undefined> {
-  const ext = /\.png$/i.test(decodeURIComponent(uri)) ? 'png' : /\.webp$/i.test(decodeURIComponent(uri)) ? 'webp' : 'jpg';
+  const ext = /\.png$/i.test(decodeUri(uri)) ? 'png' : /\.webp$/i.test(decodeUri(uri)) ? 'webp' : 'jpg';
   const file = `${COVERS_DIR}s${hashKey(uri)}.${ext}`;
   try {
     await FileSystem.makeDirectoryAsync(COVERS_DIR, { intermediates: true }).catch(() => {});
@@ -681,11 +683,7 @@ const NON_MUSIC_PATH =
   /\/(whatsapp|telegram|signal|threema|viber|wechat|kakaotalk|line)\b|voice[ _-]?notes?|voice[ _-]?recorder|call[ _-]?rec|\/recordings?\/|\/ringtones?\/|\/notifications?\/|\/alarms?\//i;
 
 function isLikelyMusic(uri: string): boolean {
-  try {
-    return !NON_MUSIC_PATH.test(decodeURIComponent(uri));
-  } catch {
-    return !NON_MUSIC_PATH.test(uri);
-  }
+  return !NON_MUSIC_PATH.test(decodeUri(uri));
 }
 
 export async function ensureAudioPermission(): Promise<boolean> {
@@ -827,16 +825,6 @@ export async function writeTextToFolder(dirUri: string, name: string, mime: stri
 }
 
 /**
- * The key a set of folders is cached under. Sorted, so the same folders picked
- * in a different order are the same catalog, and a single folder keys exactly
- * as it did when there could only be one: the catalogs already on disk stay
- * valid.
- */
-export function folderSetKey(uris: string[]): string {
-  return [...uris].sort().join('|');
-}
-
-/**
  * The music under a set of chosen folders.
  *
  * Each folder is scanned and cached on its own, and the merge of them is cached
@@ -964,7 +952,7 @@ const PLAYLIST_FILE = /\.m3u8?$/i;
 const DISC_DIR = /^(cd|dis[ck])\s*\d+$/i;
 
 function leafName(uri: string): string {
-  const decoded = decodeURIComponent(uri);
+  const decoded = decodeUri(uri);
   return decoded.split('/').pop() ?? decoded;
 }
 
