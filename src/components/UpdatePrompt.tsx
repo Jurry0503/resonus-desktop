@@ -44,14 +44,13 @@ import { useAccent } from '@/hooks/useAccent';
 import { useT } from '@/i18n';
 import { clearDownloadedApk, currentLabel, currentVersion, RELEASES_PAGE } from '@/lib/appUpdate';
 import { summarize, type NoteKind, type ReleaseNotes } from '@/lib/releaseNotes';
-import { fetchWhatsNew, updatedFrom } from '@/lib/whatsNew';
+import { fetchWhatsNew } from '@/lib/whatsNew';
 import { useAuthStore } from '@/store/auth';
 import { useNetworkType } from '@/store/networkType';
 import { useSettings } from '@/store/settings';
 import { useUpdate } from '@/store/update';
 import { colors, fontSize, radius, spacing, themed } from '@/theme';
 import { Dialog } from './Dialog';
-import { UpdatedScreen } from './UpdatedScreen';
 import { WhatsNewSheet } from './WhatsNewSheet';
 
 /** Whether this launch has already cleaned up after the previous one. */
@@ -235,22 +234,6 @@ export function UpdatePrompt() {
       </Modal>
     </>
   );
-}
-
-/**
- * The first run after an update: says it worked, with Ko-fi and the Discord
- * (see `UpdatedScreen`). Not the news again, which was read before the
- * download; it is a link away. Mounted for every build, since a store or a
- * hand-installed APK updates too.
- */
-export function UpdatedNotice() {
-  const [version, setVersion] = useState<string | null>(null);
-  useEffect(() => {
-    void updatedFrom().then((from) => {
-      if (from) setVersion(currentVersion());
-    });
-  }, []);
-  return <UpdatedScreen version={version} onClose={() => setVersion(null)} />;
 }
 
 /** How many lines of the notes the prompt shows, all sections together. */

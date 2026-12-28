@@ -43,7 +43,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     ]
   },
   {
-    "label": "Support Resonus",
+    "label": "License",
     "screen": "about",
     "root": "about",
     "path": [

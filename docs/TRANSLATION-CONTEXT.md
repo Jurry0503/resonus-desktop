@@ -5,7 +5,7 @@
      `src/i18n/context.jsonc`, and where a string shows up is read off the
      code, so both are fixed at the source and this page follows. -->
 
-Every string the app can show, under the screen it shows up on. 1327 of them.
+Every string the app can show, under the screen it shows up on. 1330 of them.
 The second column is only filled in where the English is ambiguous on its own.
 If one tripped you up and the column is empty, that is worth telling us, and
 the answer goes into `src/i18n/context.jsonc` where the next translator of the
@@ -86,7 +86,9 @@ you are actually typing into, which is easier than reading it here.
 | `Content` | Label of the parental advisory row: whether the recording is explicit. Not the song's lyrics, not what it is about |
 | `Continue listening` | Shortcut on the app's launcher icon (long press): resumes the last queue. Short: launchers cut long labels |
 | `Continue queue` | Plays a saved queue from where it was left |
+| `Copied` |  |
 | `Copied to your server` |  |
+| `Copy error details` |  |
 | `Copy to my server` |  |
 | `Copying…` |  |
 | `Couldn't copy: {reason}` |  |
@@ -187,8 +189,6 @@ you are actually typing into, which is easier than reading it here.
 | `Rename folder` |  |
 | `Resonus {new} is out. You have {old}.` |  |
 | `Resonus {new} is out. You have {old}. The download is about {mb} MB.` |  |
-| `Resonus {version}` | What's new screen, under its title: the version the news is about. {version} is a number such as 0.9.0. |
-| `Resonus is free and has no ads. If you enjoy it, you can support its development on Ko-fi.` | The notice after an update: a gentle donation request. Ko-fi is a tip site; keep the name. |
 | `Sample rate` | A property of the audio, in kHz |
 | `Save as playlist` | Radio menu: keeps the radio's songs as a playlist on the server |
 | `Save to a folder` | A value of `Export`: write the file somewhere on the phone |
@@ -215,7 +215,6 @@ you are actually typing into, which is easier than reading it here.
 | `Start Jam` | Button |
 | `Start mix` | Start an auto-generated radio mix from this song |
 | `Start timer` | Sleep timer: the button that starts it with the number just chosen. |
-| `Support Resonus` | The row for whoever wants to give something. The app needs nothing to work |
 | `Take out of “{name}”` |  |
 | `The link expires in` | Heading over the choices below. They are spans from the moment the link is made, not times of day |
 | `This download is a {n} kbps copy, not the original file.` | Shown before exporting: the file on the phone was transcoded when it was downloaded. `{n}` is a bitrate |
@@ -886,21 +885,24 @@ you are actually typing into, which is easier than reading it here.
 | `Export settings` |  |
 | `FAQ` | Opens the page of frequently asked questions on GitHub. Spell it out if that reads better in your language than the initials |
 | `Fixes` | Heading in the update prompt over the bugs a release fixes |
+| `From the original app` | The line under “What's new”, explaining it |
 | `Help` |  |
 | `Hide all changes` | What's new screen: folds the release's changelog lines away again. |
 | `Import` | Button that confirms replacing the settings with the ones in the file |
 | `Import settings` |  |
 | `Installing updates needs permission` | Shown when the user came back from Android's «install unknown apps» screen without granting it |
+| `License` |  |
 | `Measure performance` | Timing, not analytics: how long the app takes to do things on this phone, kept on the phone. Nothing is sent anywhere. It is turned on when somebody is being walked through a slowdown |
 | `New features` | Heading in the update prompt over the new things a release brings. The lines under it stay in English |
 | `Not now` | What's new screen before an update: closes it without updating. |
+| `Original app` |  |
 | `Report a bug` | Opens a new issue on GitHub |
 | `Restore` | Restore settings to their defaults |
 | `Restore default settings` | Put every setting back the way it came |
 | `See all changes` | What's new screen: unfolds every line of the release's changelog under the highlight cards. |
 | `Settings imported` |  |
 | `Share diagnostic report` | Settings › About, under “Report a bug”: hands over a plain-text report (setup and recent playback errors) through the share sheet |
-| `Support Resonus` | The row for whoever wants to give something. The app needs nothing to work |
+| `This app is a modified copy of it, under the GPL-3.0 license.` | The line under “Report a bug”, explaining it |
 | `Update` | The button that installs a newer version of Resonus. A verb, not a noun: `Update it`, not `An update` |
 | `Updates` | Heading: new versions of the app |
 | `Version` | Which version of Resonus this is. Tapping it five times opens Diagnostics |
@@ -1185,6 +1187,7 @@ you are actually typing into, which is easier than reading it here.
 
 | String | What it is |
 | --- | --- |
+| `From the original app` | The line under “What's new”, explaining it |
 | `Help translate` | Row that opens the page about translating the app. An invitation |
 | `Language` |  |
 | `Translations` |  |

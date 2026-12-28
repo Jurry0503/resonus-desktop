@@ -1,3 +1,6 @@
 /** Places outside the app that more than one screen points to. */
-export const KOFI_URL = 'https://ko-fi.com/juananzzz';
-export const DISCORD_URL = 'https://discord.gg/pecE8MTPVr';
+
+/** This app's own repository: its help, its issues, its releases. */
+export const REPO_URL = 'https://github.com/Jurry0503/resonus-desktop';
+/** The app this one is built on, only ever shown as such. */
+export const ORIGINAL_URL = 'https://github.com/juananzzz/resonus';

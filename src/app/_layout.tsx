@@ -35,7 +35,7 @@ import { GlobalShareSheet } from '@/components/ShareSheet';
 import { SongInfoSheet } from '@/components/SongInfoSheet';
 import { SongMenuSheet } from '@/components/SongMenuSheet';
 import { Toast } from '@/components/Toast';
-import { UpdatedNotice, UpdatePrompt } from '@/components/UpdatePrompt';
+import { UpdatePrompt } from '@/components/UpdatePrompt';
 import { SELF_UPDATES } from '@/lib/distribution';
 import { isDesktop } from '../../desktop/runtime/settings';
 import { PlaylistDrop } from '../../desktop/runtime/DragToPlaylist';
@@ -576,7 +576,6 @@ export default function RootLayout() {
                 GitHub, not the music server, and somebody stuck on the login
                 screen because a two-release-old bug is exactly who needs it. */}
             {SELF_UPDATES ? <UpdatePrompt /> : null}
-            {isDesktop ? null : <UpdatedNotice />}
             <Toast />
           </View>
           </ErrorBoundary>

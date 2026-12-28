@@ -1,8 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: FAQ
-    url: https://github.com/juananzzz/resonus/blob/main/docs/FAQ.md
+    url: https://github.com/Jurry0503/resonus-desktop/blob/desktop/desktop/FAQ.md
     about: The questions that come up most often, answered. Worth a look first.
-  - name: Questions & feedback
-    url: https://discord.gg/pecE8MTPVr
-    about: Ask questions or chat with the community on Discord.
