@@ -507,6 +507,14 @@ fn push_mpris(d: &Desktop) {
             let _ = controls.set_metadata(MediaMetadata::default());
         }
     }
+    drop(guard);
+    push_playback(d);
+}
+
+/// Sends only the state and position, which change far more often than the song.
+fn push_playback(d: &Desktop) {
+    let mut guard = d.mpris.lock().unwrap();
+    let Some(controls) = guard.as_mut() else { return };
     let playback = match d.playback.lock().unwrap().as_ref() {
         Some((state, pos)) => {
             let progress = Some(MediaPosition(Duration::from_secs_f64(pos.max(0.0))));
@@ -538,7 +546,7 @@ pub fn mpris_set_metadata(
 #[tauri::command]
 pub fn mpris_set_playback(d: tauri::State<'_, Desktop>, state: String, position_sec: f64) {
     *d.playback.lock().unwrap() = Some((state, position_sec));
-    push_mpris(&d);
+    push_playback(&d);
 }
 
 #[tauri::command]

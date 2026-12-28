@@ -114,12 +114,12 @@ function here(song: Song): boolean {
   return extrasFor(account).map(serverKey).includes(serverKey(route(account, song.id).auth));
 }
 
-async function play(songs: Song[], title: string): Promise<void> {
+async function play(songs: Song[], title: string, none = tg("Couldn't load songs.")): Promise<void> {
   const once = [...new Map(songs.map((s) => [s.id, s])).values()].slice(0, DJ_LENGTH);
   const chosen = songsToShuffle(once);
   const wanted = useSettings.getState().automix ? orderByTempo(chosen) : chosen;
   if (wanted.length === 0) {
-    useToast.getState().show(tg("Couldn't load songs."));
+    useToast.getState().show(none);
     return;
   }
   await usePlayerStore.getState().playQueue(wanted, 0, title);
@@ -168,5 +168,5 @@ export async function playDjMode(mode: DjMode, title: string): Promise<void> {
     const seed = queue[index];
     if (seed) songs = [seed, ...(await or(getSimilarSongs(seed.id, DJ_LENGTH * 2), []))];
   }
-  await play(songs.filter((s) => !skipped.has(s.id)), title);
+  await play(songs.filter((s) => !skipped.has(s.id)), title, tg('Nothing for this mix yet.'));
 }
