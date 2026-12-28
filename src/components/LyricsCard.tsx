@@ -162,6 +162,17 @@ export function CoverLyrics({ size, onClose }: { size: number; onClose: () => vo
   );
 }
 
+/** The web's own element for a row, for where it is right now. */
+type RowElement = { offsetTop: number };
+type RowPlace = { y: number; h: number; el?: RowElement };
+
+/**
+ * Where a row starts inside the scroll content. The web's `onLayout` only fires
+ * when a row changes size, not when it moves, so the measured `y` goes stale
+ * once the padding arrives or a font changes above it: ask the element there.
+ */
+const rowTop = (m: RowPlace) => m.el?.offsetTop ?? m.y;
+
 /**
  * Reusable karaoke list (card and full screen): the current line lights up
  * and grows a little, the rest are dimmed. Auto-scroll keeps the
@@ -235,7 +246,7 @@ export function SyncedLyricsView({
   // motion" it snaps abruptly) and while running, the ScrollView swallows taps
   // on the lines.
   const targetY = useSharedValue(0);
-  const offsets = useRef<{ y: number; h: number }[]>([]);
+  const offsets = useRef<RowPlace[]>([]);
   const userScroll = useRef(false);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [viewH, setViewH] = useState(0);
@@ -268,9 +279,9 @@ export function SyncedLyricsView({
   const blurInactiveLyrics = useSettings((s) => s.blurInactiveLyrics);
   const blurEnabled = blurInactiveLyrics && !browsing;
 
-  const onMeasure = useCallback((index: number, y: number, h: number) => {
+  const onMeasure = useCallback((index: number, y: number, h: number, el?: RowElement) => {
     const previous = offsets.current[index];
-    offsets.current[index] = { y, h };
+    offsets.current[index] = { y, h, el };
     // The active row speaks once when it first appears, then again only if a
     // typography change actually moved or resized it. That recentres a line
     // immediately after the listener changes the font size without turning
@@ -310,7 +321,7 @@ export function SyncedLyricsView({
       const contentY = yInView + liveY.value;
       for (let i = 0; i < lines.length; i++) {
         const m = offsets.current[i];
-        if (m && contentY >= m.y && contentY < m.y + m.h) return i;
+        if (m && contentY >= rowTop(m) && contentY < rowTop(m) + m.h) return i;
       }
       return -1;
     },
@@ -405,7 +416,7 @@ export function SyncedLyricsView({
     if (current < 0 || viewH === 0 || userScroll.current) return;
     const m = offsets.current[current];
     if (m === undefined) return;
-    const dest = Math.max(0, m.y - viewH * anchor);
+    const dest = Math.max(0, rowTop(m) - viewH * anchor);
     cancelAnimation(targetY);
     placedFor.current = current;
     // We start from the real position (the user may have scrolled) and animate
@@ -561,7 +572,7 @@ const LyricRow = memo(({
   size: LyricsSize;
   weight: LyricsWeight;
   centered: boolean;
-  onMeasure: (index: number, y: number, h: number) => void;
+  onMeasure: (index: number, y: number, h: number, el?: RowElement) => void;
   /** Picked to be shared (#315). */
   selected?: boolean;
 }) => {
@@ -617,7 +628,10 @@ const LyricRow = memo(({
       transform: Platform.OS === 'ios' ? [] : [{ scale: 1 + focus.value * 0.08 }],
       // RN's Android filter clips descendants. Omitting it entirely at zero
       // keeps the active word bounce free to rise outside its glyph box.
-      filter: radius > 0.01 ? [{ blur: radius }] : undefined,
+      // The web's Reanimated cannot take `undefined` here: it maps over the
+      // value and throws, and the row keeps the style it was mounted with, so
+      // the highlight stays stuck on one line. An empty list clears the filter.
+      filter: radius > 0.01 ? [{ blur: radius }] : Platform.OS === 'web' ? [] : undefined,
     };
   });
   const lineStyle = lyricsLineStyle(large, size, weight, centered, customFont);
@@ -639,7 +653,14 @@ const LyricRow = memo(({
 
   return (
     <View
-      onLayout={(e) => onMeasure(index, e.nativeEvent.layout.y, e.nativeEvent.layout.height)}
+      onLayout={(e) =>
+        onMeasure(
+          index,
+          e.nativeEvent.layout.y,
+          e.nativeEvent.layout.height,
+          Platform.OS === 'web' ? (e.nativeEvent as unknown as { target?: RowElement }).target : undefined,
+        )
+      }
       // A tint and nothing else: no padding or margin, so a picked row keeps
       // the exact place and height the auto-scroll measured it at.
       style={selected ? [styles.picked, { backgroundColor: `${colors.accent}33` }] : undefined}
