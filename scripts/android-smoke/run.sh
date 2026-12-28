@@ -20,7 +20,18 @@ api search3 '&query=Smoke' | grep -q 'Smoke Song' || { docker logs navidrome; ex
 
 adb install -g "$apk"
 adb logcat -c
-trap 'adb logcat -d > "$out/logcat.txt" || true; adb exec-out screencap -p > "$out/last.png" || true' EXIT
+# What was on screen and what crashed also go to the job log, which can be read
+# without downloading the artifact.
+finish() {
+  local status=$?
+  adb logcat -d > "$out/logcat.txt" || true
+  adb exec-out screencap -p > "$out/last.png" || true
+  if [ "$status" != 0 ]; then
+    adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+    grep -E -A8 'FATAL EXCEPTION|ANR in|ReactNativeJS' "$out/logcat.txt" | tail -80 || true
+  fi
+}
+trap finish EXIT
 
 playing() {
   for _ in $(seq 30); do

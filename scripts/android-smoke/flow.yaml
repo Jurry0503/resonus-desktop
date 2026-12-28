@@ -4,9 +4,16 @@ appId: com.juananzzz.resonus
 ---
 - launchApp:
     clearState: true
+# A runner's emulator that has only just booted is slow, and the system may ask
+# whether to wait for one of its own apps.
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: "Wait"
 - extendedWaitUntil:
     visible: "Add profile"
-    timeout: 90000
+    timeout: 240000
 - tapOn: "Add profile"
 - tapOn: "Navidrome"
 - tapOn: "https://my-music-server.com"
