@@ -28,6 +28,9 @@ finish() {
   adb exec-out screencap -p > "$out/last.png" || true
   if [ "$status" != 0 ]; then
     adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+    adb shell dumpsys power | grep -E 'mWakefulness=' || true
+    adb shell dumpsys activity activities | grep -E '\* Hist|ResumedActivity|mShowWhenLocked|mTurnScreenOn|KeyguardShowing|mOccluded' | head -30 || true
+    grep -E 'ActivityTaskManager: (START|Displayed)|PowerManagerService: (Waking|Going to sleep|Sleeping)|wake_alarm|AlarmReceiver' "$out/logcat.txt" | tail -40 || true
     grep -E -A8 'FATAL EXCEPTION|ANR in|ReactNativeJS' "$out/logcat.txt" | tail -80 || true
   fi
 }
