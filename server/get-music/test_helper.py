@@ -21,6 +21,9 @@ RESPONSES = [{'username': 'peer one', 'hasFreeUploadSlot': True, 'uploadSpeed': 
 ]}]
 
 
+asked = {}  # what the last search sent, and whether it was stopped
+
+
 class Fake(BaseHTTPRequestHandler):
     def answer(self, body):
         data = json.dumps(body).encode()
@@ -32,11 +35,18 @@ class Fake(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def complete(self):
+        return asked['searchText'] != 'song band' or asked.get('stopped', False)
+
+    def do_PUT(self):
+        asked['stopped'] = True
+        self.answer({})
+
     def do_GET(self):
         if self.path.endswith('/responses'):
-            self.answer(RESPONSES)
+            self.answer(RESPONSES if self.complete() else [])
         elif '/searches/' in self.path:
-            self.answer({'isComplete': True})
+            self.answer({'isComplete': self.complete()})
         else:
             self.answer({'directories': [{'files': [{'filename': REMOTE, 'state': 'Completed, Succeeded'}]}]})
 
@@ -45,6 +55,9 @@ class Fake(BaseHTTPRequestHandler):
         if self.path.startswith('/rest/'):
             ok = b't=good' in body
             return self.answer({'subsonic-response': {'status': 'ok' if ok else 'failed'}})
+        if self.path.endswith('/searches'):
+            asked.clear()
+            asked.update(json.loads(body))
         if '/transfers/' in self.path:
             with open(os.path.join(downloads, 'Band - Song.flac'), 'wb') as f:
                 f.write(b'12345')
@@ -87,6 +100,11 @@ helper.fails.clear()
 results = post('/search', q='band song')['results']
 assert [(r['name'], r['ext']) for r in results] == [
     ('Band - Song', 'flac'), ('Band - Song', 'mp3'), ('Band - Song (Live)', 'flac')], results
+assert asked['searchTimeout'] == 8000, 'slskd reads milliseconds'
+assert 'stopped' not in asked
+helper.SEARCH_SECONDS = 1
+assert post('/search', q='song band')['results'], 'a search that goes on is stopped and read'
+assert asked['stopped']
 job = post('/download', id=results[0]['id'])['job']
 for _ in range(20):
     time.sleep(1)

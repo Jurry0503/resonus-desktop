@@ -1363,6 +1363,8 @@ interface SettingsState extends Omit<AutoSetters, CustomSetter> {
   blend: boolean;
   /** Search for and download songs you do not have, through the helper beside your server. */
   getMusic: boolean;
+  /** Tapping a song found that way plays it once it is in, and a heart likes it. */
+  playMissing: boolean;
   /** Stats, smart playlists and what the DJ learned, the same on your devices. */
   sync: boolean;
   helperUrl: string;
@@ -1720,6 +1722,7 @@ const DEFAULTS = {
   weeklyDiscovery: true,
   blend: false,
   getMusic: false,
+  playMissing: false,
   sync: false,
   helperUrl: '',
   automix: false,

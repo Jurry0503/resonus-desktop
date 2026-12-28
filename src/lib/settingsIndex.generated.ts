@@ -1757,6 +1757,14 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     ]
   },
   {
+    "label": "Play and like missing songs",
+    "screen": "services",
+    "root": "services",
+    "path": [
+      "Connected services"
+    ]
+  },
+  {
     "label": "Sync between devices",
     "screen": "services",
     "root": "services",

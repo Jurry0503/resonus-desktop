@@ -61,6 +61,8 @@ export default function ServicesSettings() {
   const toast = useToast((s) => s.show);
   const getMusic = useSettings((s) => s.getMusic);
   const setGetMusic = useSettings((s) => s.setGetMusic);
+  const playMissing = useSettings((s) => s.playMissing);
+  const setPlayMissing = useSettings((s) => s.setPlayMissing);
   const helperUrl = useSettings((s) => s.helperUrl);
   const setHelperUrl = useSettings((s) => s.setHelperUrl);
   const discordPresence = useSettings((s) => s.discordPresence);
@@ -104,6 +106,16 @@ export default function ServicesSettings() {
                 value: getMusic,
                 onChange: setGetMusic,
               },
+              ...(getMusic
+                ? [
+                    {
+                      label: t('Play and like missing songs'),
+                      description: t('Tap a song you don’t have to download and play it, or tap its heart to like it.'),
+                      value: playMissing,
+                      onChange: setPlayMissing,
+                    },
+                  ]
+                : []),
               {
                 label: t('Sync between devices'),
                 description: t('Listening stats, smart playlists and what the DJ learned, the same on your phone and computer.'),
