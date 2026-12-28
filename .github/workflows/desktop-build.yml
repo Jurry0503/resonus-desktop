@@ -149,11 +149,65 @@ jobs:
         run: |
           gh release upload "desktop-${{ github.run_number }}" desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
 
+  smoke:
+    # Starts the Android app in an emulator, signs in to a test server and plays
+    # a song. The APK is only published when this passes. The emulator is
+    # x86_64, so this is its own build, signed with the debug key.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm expo prebuild --clean -p android
+      - name: Build
+        env:
+          EXPO_PUBLIC_REPO: ${{ github.repository }}
+          # So that no "new version" prompt comes up in the test.
+          EXPO_PUBLIC_BUILD: '999999'
+        run: |
+          chmod +x android/gradlew
+          cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Launch and play
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: scripts/android-smoke/run.sh android/app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-smoke-test
+          path: |
+            smoke-results
+            !smoke-results/music
+            ~/.maestro/tests
+
   android:
     # After the release exists, to add the APK to it. Without the signing
     # secrets it still builds, so a broken build shows, but nothing is published:
     # a phone only updates to an APK signed with the same key.
-    needs: appimage
+    needs: [appimage, smoke]
     runs-on: ubuntu-latest
     env:
       # A pull request's build never sees the signing key.

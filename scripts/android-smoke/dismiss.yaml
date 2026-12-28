@@ -1,0 +1,8 @@
+# Prompts that come up on their own: the battery warning.
+appId: com.juananzzz.resonus
+---
+- runFlow:
+    when:
+      visible: "Battery optimization is on"
+    commands:
+      - back
