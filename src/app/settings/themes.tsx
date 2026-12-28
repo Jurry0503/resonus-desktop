@@ -1,13 +1,17 @@
 /** Settings › Themes: ready-made looks, player styles and colours of your own. */
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ColorPickerDialog } from '@/components/ColorPickerDialog';
 import { SettingRow, SettingsGroup, SettingsPage, SettingsScroll, settingsStyles } from '@/components/SettingsUI';
 import { useT } from '@/i18n';
+import { APP_ICONS, appIconAvailable, currentAppIcon, setAppIcon } from '@/lib/appIcon';
 import { applyPlayerStyle, applyPreset, PLAYER_STYLES, THEME_PRESETS, type ThemePreset } from '@/lib/themePresets';
 import { useSettings } from '@/store/settings';
 import { BACKGROUND_TINTS, colors, type CustomColors, fontSize, radius, spacing, themed, useTheme } from '@/theme';
+
+const MARK = require('../../../assets/images/android-icon-foreground.png');
 
 const PARTS: { key: keyof CustomColors; label: string }[] = [
   { key: 'background', label: 'Background color' },
@@ -31,6 +35,7 @@ export default function ThemesSettings() {
   const text = useSettings((s) => s.customText);
   const setThemeColors = useSettings((s) => s.setThemeColors);
   const own: CustomColors = { background, card, text };
+  const [icon, setIcon] = useState(currentAppIcon);
   const [editing, setEditing] = useState<keyof CustomColors | null>(null);
 
   return (
@@ -91,6 +96,32 @@ export default function ThemesSettings() {
             }}
           />
         ) : null}
+
+        {appIconAvailable ? (
+          <>
+            <Text style={settingsStyles.sectionTitle}>{t('App icon')}</Text>
+            <View style={styles.grid}>
+              {APP_ICONS.map((i) => (
+                <Pressable
+                  key={i.name}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('{name} icon', { name: i.name })}
+                  accessibilityState={{ selected: icon === i.name }}
+                  style={[styles.icon, { backgroundColor: i.color }, icon === i.name && styles.iconActive]}
+                  onPress={() => {
+                    setAppIcon(i.name);
+                    setIcon(i.name);
+                  }}
+                >
+                  <Image source={MARK} style={styles.mark} />
+                </Pressable>
+              ))}
+            </View>
+            <Text style={settingsStyles.sectionDescription}>
+              {t('Your home screen may take a moment to change, or close the app once.')}
+            </Text>
+          </>
+        ) : null}
       </SettingsScroll>
     </SettingsPage>
   );
@@ -109,5 +140,8 @@ const styles = themed((colors) => ({
     borderColor: colors.border,
   },
   dot: { width: 24, height: 24, borderRadius: radius.pill },
+  icon: { width: 72, height: 72, borderRadius: radius.lg, overflow: 'hidden' },
+  iconActive: { borderWidth: 4, borderColor: colors.text },
+  mark: { width: '100%', height: '100%' },
   name: { fontSize: fontSize.md, fontWeight: '600' },
 }));

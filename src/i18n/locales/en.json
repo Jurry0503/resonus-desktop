@@ -1340,5 +1340,13 @@
   "Card color": "Card color",
   "Text color": "Text color",
   "From the theme": "From the theme",
-  "Remove my colors": "Remove my colors"
+  "Remove my colors": "Remove my colors",
+  "App icon": "App icon",
+  "{name} icon": "{name} icon",
+  "Your home screen may take a moment to change, or close the app once.": "Your home screen may take a moment to change, or close the app once.",
+  "Green": "Green",
+  "Blue": "Blue",
+  "Purple": "Purple",
+  "Pink": "Pink",
+  "Orange": "Orange"
 }
