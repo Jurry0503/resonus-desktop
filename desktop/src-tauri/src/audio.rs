@@ -58,6 +58,10 @@ pub struct Player {
     /// mpv refuses to seek before the file is open, and the app asks right after
     /// loading when it resumes a song.
     loading: Mutex<Option<Option<f64>>>,
+    /// The next track, asked for while the current one was still loading. mpv only
+    /// gets it once that load succeeds: it starts the next track by itself when
+    /// the current one fails, which nobody asked for.
+    waiting_next: Mutex<Option<(String, HashMap<String, String>)>>,
 }
 
 impl Player {
@@ -65,7 +69,31 @@ impl Player {
         let mut loading = self.loading.lock().unwrap();
         self.mpv.command("loadfile", &[uri, "replace"]).map_err(s)?;
         *loading = Some(None);
+        *self.waiting_next.lock().unwrap() = None;
         Ok(())
+    }
+
+    /// Queues the track that plays after the current one.
+    fn set_next(&self, uri: String, headers: HashMap<String, String>) -> Result<(), String> {
+        let loading = self.loading.lock().unwrap();
+        // Only one track waits behind the current one.
+        self.mpv.command("playlist-clear", &[]).map_err(s)?;
+        *self.next_queued.lock().unwrap() = false;
+        if loading.is_some() {
+            *self.waiting_next.lock().unwrap() = Some((uri, headers));
+            return Ok(());
+        }
+        apply_headers(self, &headers)?;
+        self.mpv.command("loadfile", &[&uri, "append"]).map_err(s)?;
+        *self.next_queued.lock().unwrap() = true;
+        Ok(())
+    }
+
+    fn clear_next(&self) -> Result<(), String> {
+        let _loading = self.loading.lock().unwrap();
+        *self.waiting_next.lock().unwrap() = None;
+        *self.next_queued.lock().unwrap() = false;
+        self.mpv.command("playlist-clear", &[]).map_err(s)
     }
 
     fn seek(&self, seconds: f64) -> Result<(), String> {
@@ -78,11 +106,34 @@ impl Player {
         self.mpv.command("seek", &[&t, "absolute"]).map_err(s)
     }
 
-    /// The load is over; makes the seek that waited for it, if the file opened.
+    /// The load is over; makes the seek and queues the next track that waited for
+    /// it, if the file opened.
     fn load_ended(&self, opened: bool) {
-        let wanted = self.loading.lock().unwrap().take().flatten();
-        if let (true, Some(seconds)) = (opened, wanted) {
+        let mut loading = self.loading.lock().unwrap();
+        let wanted = loading.take().flatten();
+        let next = self.waiting_next.lock().unwrap().take();
+        drop(loading);
+        if !opened {
+            return;
+        }
+        if let Some(seconds) = wanted {
             let _ = self.seek(seconds);
+        }
+        if let Some((uri, headers)) = next {
+            let _ = self.set_next(uri, headers);
+        }
+    }
+
+    /// The current track failed, possibly halfway. The app stays on it, to try it
+    /// again or to say that it does not play, so mpv must not go on to the next.
+    /// The lock is held over the stop, so a track the app loads in the meantime is
+    /// not stopped with it.
+    fn load_failed(&self) {
+        self.load_ended(false);
+        let mut queued = self.next_queued.lock().unwrap();
+        if *queued {
+            *queued = false;
+            let _ = self.mpv.command("stop", &[]);
         }
     }
 
@@ -402,13 +453,17 @@ fn run_events(app: AppHandle, id: String, ev: Mpv, player: Arc<Player>) {
                         snap.loaded = false;
                     }
                     now = true;
-                } else if reason == mpv_end_file_reason::Error {
-                    player.load_ended(false);
-                    snap.error = Some("Playback failed".into());
-                    snap.loaded = false;
-                    now = true;
                 }
                 // Stop and Quit are our own `replace` and `remove`.
+            }
+            // A file that could not be opened or played. libmpv2 hands this over as
+            // an error, never as `EndFile` with a reason; nothing else that is asked
+            // of mpv here answers with one.
+            Some(Err(libmpv2::Error::Raw(_))) => {
+                player.load_failed();
+                snap.error = Some("Playback failed".into());
+                snap.loaded = false;
+                now = true;
             }
             _ => {}
         }
@@ -496,7 +551,7 @@ pub async fn create_player(app: &AppHandle, id: &str) -> Result<Arc<Player>, Str
             Ok(())
         })
         .map_err(s)?;
-        Ok::<_, String>(Arc::new(Player { mpv, next_queued: Mutex::new(false), volume: Mutex::new(1.0), volume_set_at: Mutex::new(std::time::Instant::now()), loading: Mutex::new(None) }))
+        Ok::<_, String>(Arc::new(Player { mpv, next_queued: Mutex::new(false), volume: Mutex::new(1.0), volume_set_at: Mutex::new(std::time::Instant::now()), loading: Mutex::new(None), waiting_next: Mutex::new(None) }))
     })
     .await
     .map_err(s)??;
@@ -546,21 +601,12 @@ pub async fn audio_set_next(
     uri: String,
     headers: HashMap<String, String>,
 ) -> Result<(), String> {
-    let p = state.get(&id)?;
-    // Only one track waits behind the current one.
-    p.mpv.command("playlist-clear", &[]).map_err(s)?;
-    apply_headers(&p, &headers)?;
-    p.mpv.command("loadfile", &[&uri, "append"]).map_err(s)?;
-    *p.next_queued.lock().unwrap() = true;
-    Ok(())
+    state.get(&id)?.set_next(uri, headers)
 }
 
 #[tauri::command]
 pub async fn audio_clear_next(state: State<'_, Players>, id: String) -> Result<(), String> {
-    let p = state.get(&id)?;
-    p.mpv.command("playlist-clear", &[]).map_err(s)?;
-    *p.next_queued.lock().unwrap() = false;
-    Ok(())
+    state.get(&id)?.clear_next()
 }
 
 #[tauri::command]
@@ -641,6 +687,7 @@ mod tests {
             volume: Mutex::new(1.0),
             volume_set_at: Mutex::new(Instant::now()),
             loading: Mutex::new(None),
+            waiting_next: Mutex::new(None),
         };
 
         p.load("av://lavfi:sine=duration=60").unwrap();
@@ -655,5 +702,90 @@ mod tests {
 
         let at = p.mpv.get_property::<f64>("time-pos").unwrap();
         assert!((at - 20.0).abs() < 0.5, "at {at}");
+    }
+
+    /// The next song is queued while the current one still loads. When that load
+    /// fails, the queued song must not start by itself.
+    #[test]
+    fn failed_load_does_not_start_the_next_track() {
+        unsafe { libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr()) };
+        let mpv = Mpv::with_initializer(|init| {
+            init.set_property("ao", "null")?;
+            init.set_property("vid", "no")?;
+            init.set_property("idle", "yes")?;
+            init.set_property("prefetch-playlist", "yes")?;
+            Ok(())
+        })
+        .unwrap();
+        let p = Player {
+            mpv,
+            next_queued: Mutex::new(false),
+            volume: Mutex::new(1.0),
+            volume_set_at: Mutex::new(Instant::now()),
+            loading: Mutex::new(None),
+            waiting_next: Mutex::new(None),
+        };
+
+        // Accepts the connection and closes it a moment later, without an answer.
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/song", server.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for connection in server.incoming() {
+                std::thread::sleep(Duration::from_millis(300));
+                drop(connection);
+            }
+        });
+
+        p.load(&url).unwrap();
+        p.set_next("av://lavfi:sine=duration=60".into(), HashMap::new()).unwrap();
+
+        let mut failed = false;
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while Instant::now() < deadline {
+            match p.mpv.wait_event(0.1) {
+                Some(Err(libmpv2::Error::Raw(_))) => {
+                    p.load_failed();
+                    failed = true;
+                }
+                Some(Ok(Event::PlaybackRestart)) => panic!("the next track started"),
+                _ => {}
+            }
+        }
+        assert!(failed, "the load did not fail");
+        assert!(p.mpv.get_property::<bool>("idle-active").unwrap());
+    }
+
+    /// The same early request must still join the two songs when the load succeeds.
+    #[test]
+    fn next_track_follows_a_song_that_loaded() {
+        unsafe { libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr()) };
+        let mpv = Mpv::with_initializer(|init| {
+            init.set_property("ao", "null")?;
+            init.set_property("vid", "no")?;
+            init.set_property("idle", "yes")?;
+            Ok(())
+        })
+        .unwrap();
+        let p = Player {
+            mpv,
+            next_queued: Mutex::new(false),
+            volume: Mutex::new(1.0),
+            volume_set_at: Mutex::new(Instant::now()),
+            loading: Mutex::new(None),
+            waiting_next: Mutex::new(None),
+        };
+
+        p.load("av://lavfi:sine=duration=1").unwrap();
+        p.set_next("av://lavfi:sine=duration=60".into(), HashMap::new()).unwrap();
+
+        let mut loaded = 0;
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while loaded < 2 {
+            assert!(Instant::now() < deadline, "the next track never started");
+            if let Some(Ok(Event::FileLoaded)) = p.mpv.wait_event(0.1) {
+                loaded += 1;
+                p.load_ended(true);
+            }
+        }
     }
 }
