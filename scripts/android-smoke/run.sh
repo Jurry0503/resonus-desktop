@@ -33,6 +33,7 @@ finish() {
   if [ "$status" != 0 ]; then
     adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
     adb shell dumpsys power | grep -E 'mWakefulness=' || true
+    adb shell dumpsys window windows | grep -E '^  Window #|isReadyForDisplay|mHasSurface' | head -60 || true
     adb shell dumpsys activity activities | grep -E '\* Hist|ResumedActivity|mShowWhenLocked|mTurnScreenOn|KeyguardShowing|mOccluded' | head -30 || true
     grep -E 'ActivityTaskManager: (START|Displayed)|PowerManagerService: (Waking|Going to sleep|Sleeping)|wake_alarm|AlarmReceiver' "$out/logcat.txt" | tail -40 || true
     grep -E -A8 'FATAL EXCEPTION|ANR in|ReactNativeJS' "$out/logcat.txt" | tail -80 || true
@@ -63,8 +64,8 @@ expect() {
     sleep 1
     if "$@"; then echo "media key OK: $what"; return 0; fi
   done
-  # shortcut: reported, not fatal. Android keeps "Media button session is null"
-  # here, cause not found yet; make this `return 1` once it is fixed.
+  # shortcut: reported, not fatal, until a run has shown these pass; then make
+  # this `return 1`.
   echo "media key FAILED: $what"
   adb shell dumpsys media_session | grep -E 'Media button session|package=|state=PlaybackState'
   adb logcat -d | grep -E 'MediaSessionStack|MediaSessionService|MediaSessionRecord' | tail -60

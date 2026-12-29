@@ -138,7 +138,19 @@ class ResonusCarBrowserService : MediaLibraryService() {
     session?.run { player.release(); release() }
     session = null
     jsPlayer = null
+    pickMediaButtonSessionAgain()
     super.onDestroy()
+  }
+
+  /**
+   * When the session that gets the headset buttons goes away, Android leaves
+   * them with nobody: it only looks again when a session appears or the audio
+   * stops and starts. This mirror can have held them (Bluetooth binds it for a
+   * moment), so an empty session comes and goes, and Android hands them back to
+   * the one that is playing.
+   */
+  private fun pickMediaButtonSessionAgain() {
+    android.media.session.MediaSession(this, "ResonusButtons").release()
   }
 
   private fun notifyTreeChanged(changed: Map<String, Int>) {
