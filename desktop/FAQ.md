@@ -26,5 +26,6 @@ Press **Copy error details** on that screen and paste it into an issue.
 
 Check Settings › Desktop › Media keys and media controls. If another player or a
 video in a browser is open, the key may go to that one. On Linux window managers
-without their own media key handling (Hyprland, Sway, i3), bind the key to
-`playerctl play-pause` to use it while the window is in the background.
+without their own media key handling (Hyprland, Sway, i3), bind the keys to
+`playerctl play-pause`, `playerctl next` and `playerctl previous` to use them
+while the window is in the background.

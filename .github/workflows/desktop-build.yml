@@ -142,6 +142,11 @@ jobs:
               'audio loaded', 'audio position advances', 'audio gapless', 'shim playing') {
             if ($log -notmatch "PASS $name") { throw "self test: $name did not pass" }
           }
+      - name: Media keys
+        shell: powershell
+        run: |
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Resonus Desktop\*.exe" | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
+          .\scripts\media-keys\windows.ps1 -Exe $exe.FullName
       - name: Release
         if: github.event_name != 'pull_request'
         env:
