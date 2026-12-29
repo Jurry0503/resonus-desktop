@@ -41,6 +41,8 @@ export default function AlarmScreen() {
   const ramp = useRef<ReturnType<typeof setInterval> | null>(null);
   /** The player's volume before the alarm, to put back. */
   const before = useRef<number | null>(null);
+  /** "Keep listening" was pressed: the music still has to come. */
+  const keep = useRef(false);
 
   const restore = useCallback(() => {
     if (ramp.current) clearInterval(ramp.current);
@@ -52,28 +54,41 @@ export default function AlarmScreen() {
   useEffect(() => {
     const clock = setInterval(() => setNow(new Date()), 1000);
     let gone = false;
+    // Stopped or backed out of while the music was still on its way.
+    const unwanted = () => gone && !keep.current;
+    const silence = () => {
+      if (usePlayerStore.getState().isPlaying) usePlayerStore.getState().toggle();
+    };
     void (async () => {
       const config = await loadAlarm();
       const ready = await waitFor(() => {
         const s = useAuthStore.getState();
         return !s.hydrating && (!!s.auth || s.offline);
       }, RESTORE_WAIT_MS);
-      if (!ready || gone) return setFailed(true);
+      if (unwanted()) return;
+      if (!ready) return setFailed(true);
       try {
         // A playlist that was deleted, or a server with no favorites: any
         // music beats none.
         let songs = await songsFor(config.playlist).catch(() => []);
         if (songs.length === 0) songs = await getRandomSongs(50);
         const player = usePlayerStore.getState;
+        if (unwanted()) return;
         const full = player().volume || 1;
-        before.current = full;
-        player().setVolume(full * FROM);
+        // After leaving there is nobody to put the volume back: no rise then.
+        if (!gone) {
+          before.current = full;
+          player().setVolume(full * FROM);
+        }
         setMediaVolume(config.volume);
-        if (gone || !(await player().playQueue(songs, 0))) throw new Error('not played');
+        if (!(await player().playQueue(songs, 0))) throw new Error('not played');
+        if (unwanted()) return silence();
         if (!(await waitFor(() => player().isPlaying && player().positionSec > 0, RESTORE_WAIT_MS))) {
           throw new Error('silent');
         }
+        if (unwanted()) return silence();
         stopRinging();
+        if (gone) return;
         const started = Date.now();
         ramp.current = setInterval(() => {
           const done = Math.min(1, (Date.now() - started) / (config.rampSec * 1000));
@@ -123,7 +138,14 @@ export default function AlarmScreen() {
       >
         <Text style={styles.buttonText}>{t('Stop')}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" hitSlop={12} onPress={leave}>
+      <Pressable
+        accessibilityRole="button"
+        hitSlop={12}
+        onPress={() => {
+          keep.current = true;
+          leave();
+        }}
+      >
         <Text style={styles.hint}>{t('Keep listening')}</Text>
       </Pressable>
     </View>
