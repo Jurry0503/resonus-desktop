@@ -32,6 +32,8 @@ finish() {
     adb shell dumpsys activity activities | grep -E '\* Hist|ResumedActivity|mShowWhenLocked|mTurnScreenOn|KeyguardShowing|mOccluded' | head -30 || true
     grep -E 'ActivityTaskManager: (START|Displayed)|PowerManagerService: (Waking|Going to sleep|Sleeping)|wake_alarm|AlarmReceiver' "$out/logcat.txt" | tail -40 || true
     grep -E -A8 'FATAL EXCEPTION|ANR in|ReactNativeJS' "$out/logcat.txt" | tail -80 || true
+    # A native crash (SIGSEGV) only says where in its backtrace.
+    grep -E ' [FE] DEBUG +:' "$out/logcat.txt" | head -80 || true
   fi
 }
 trap finish EXIT
