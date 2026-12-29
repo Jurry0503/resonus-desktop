@@ -103,6 +103,15 @@ function typing(target: EventTarget | null): boolean {
   );
 }
 
+const MEDIA_KEYS: Partial<Record<string, 'toggle' | 'pause' | 'next' | 'previous'>> = {
+  MediaPlayPause: 'toggle',
+  MediaPlay: 'toggle',
+  MediaPause: 'pause',
+  MediaStop: 'pause',
+  MediaTrackNext: 'next',
+  MediaTrackPrevious: 'previous',
+};
+
 /**
  * The keyboard's media keys, while the window has them. Where the desktop takes
  * them itself they arrive through MPRIS and never reach the page; where nothing
@@ -112,10 +121,9 @@ function typing(target: EventTarget | null): boolean {
  */
 function onMediaKey(e: KeyboardEvent): boolean {
   if (!navigator.userAgent.includes('Linux') || !useDesktopSettings.getState().settings.mpris) return false;
-  // By `code`: `key` says play or pause depending on the keyboard.
-  const cmd = (
-    { MediaPlayPause: 'toggle', MediaStop: 'pause', MediaTrackNext: 'next', MediaTrackPrevious: 'previous' } as const
-  )[e.code as 'MediaPlayPause'];
+  // By `code` first: `key` says play or pause depending on the keyboard. Then
+  // by `key`, for a keyboard (or a Wayland virtual one) with its own codes.
+  const cmd = MEDIA_KEYS[e.code] ?? MEDIA_KEYS[e.key];
   if (!cmd) return false;
   e.preventDefault();
   if (!e.repeat) run({ cmd });

@@ -154,6 +154,7 @@
     "No radio stations": "Empty state heading",
     "No albums in this genre": "Empty state heading",
     "No songs in this genre": "Empty state heading",
+    "Nothing for this mix yet.": "Toast when a DJ chip such as Favourites has no songs to play",
     "Nothing to shuffle yet": "Empty state: there is nothing here to play in random order",
     "This folder is empty.": "Empty state, browsing the server by folder",
     "This playlist is empty": "Empty state heading",

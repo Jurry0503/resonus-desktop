@@ -5,7 +5,7 @@
      `src/i18n/context.jsonc`, and where a string shows up is read off the
      code, so both are fixed at the source and this page follows. -->
 
-Every string the app can show, under the screen it shows up on. 1357 of them.
+Every string the app can show, under the screen it shows up on. 1358 of them.
 The second column is only filled in where the English is ambiguous on its own.
 If one tripped you up and the column is empty, that is worth telling us, and
 the answer goes into `src/i18n/context.jsonc` where the next translator of the
@@ -1574,6 +1574,7 @@ you are actually typing into, which is easier than reading it here.
 | `Listening stats, smart playlists and what the DJ learned, the same on your phone and computer.` | The line under “Sync between devices”, explaining it |
 | `Needs the Discord app on this phone.` |  |
 | `No Discord app found on this phone.` |  |
+| `Nothing for this mix yet.` | Toast when a DJ chip such as Favourites has no songs to play |
 | `Off, only music goes on your profile.` | The line under “Show podcasts and radio”, explaining it |
 | `Off, your profile shows the Resonus icon instead of the album's cover.` | The line under “Show the cover”, explaining it |
 | `Paused` | A state, not an action: the song is stopped for now. Under a person in a Jam, and after the artist on Discord |

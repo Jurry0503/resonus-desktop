@@ -195,6 +195,8 @@ export class AudioPlayer {
     void this.send('audio_remove');
   }
 
+  private positionSentAt = 0;
+
   // ── lock screen → MPRIS ───────────────────────────────────────────────────
   // The app tells the player which track the system should show; on desktop
   // that is MPRIS (media keys and the desktop's media widgets, desktop.rs).
@@ -231,6 +233,7 @@ export class AudioPlayer {
   }
 
   private sendPlayback() {
+    this.positionSentAt = Date.now();
     void invoke('mpris_set_playback', {
       state: this.snap.paused ? 'paused' : 'playing',
       positionSec: this.currentTime,
@@ -378,6 +381,9 @@ export class AudioPlayer {
       // The length is often only known once the file is open.
       if (prev.duration !== next.duration) this.sendMetadata();
       if (prev.paused !== next.paused || next.finished || next.transition || prev.loaded !== next.loaded) {
+        this.sendPlayback();
+      } else if (this.playing && Date.now() - this.positionSentAt >= 1000) {
+        // MPRIS only knows the position it was last told.
         this.sendPlayback();
       }
     }
