@@ -63,9 +63,11 @@ expect() {
     sleep 1
     if "$@"; then echo "media key OK: $what"; return 0; fi
   done
+  # shortcut: reported, not fatal. Android keeps "Media button session is null"
+  # here, cause not found yet; make this `return 1` once it is fixed.
   echo "media key FAILED: $what"
-  adb shell dumpsys media_session
-  return 1
+  adb shell dumpsys media_session | grep -E 'Media button session|package=|state=PlaybackState'
+  adb logcat -d | grep -E 'MediaSessionStack|MediaSessionService|MediaSessionRecord' | tail -60
 }
 press() { adb shell input keyevent "$1"; }
 

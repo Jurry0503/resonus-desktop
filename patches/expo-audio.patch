@@ -1217,7 +1217,7 @@ index 0000000000000000000000000000000000000000..a4e9d208d0fa8f34440bc355de02f811
 +  }
 +}
 diff --git a/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt b/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
-index 196a5d57f887c2667a88543bd2f6a80044a044f2..a60b48693516811972425afe74ecfdecbcaf2b90 100644
+index 196a5d57f887c2667a88543bd2f6a80044a044f2..5b4269c4031d5610479742144c852f4f904da271 100644
 --- a/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
 +++ b/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
 @@ -27,6 +27,7 @@ import expo.modules.audio.AudioLockScreenOptions
@@ -1455,15 +1455,9 @@ index 196a5d57f887c2667a88543bd2f6a80044a044f2..a60b48693516811972425afe74ecfdec
      player?.isActiveForLockScreen = true
  
      if (player != null) {
-@@ -370,12 +497,22 @@ class AudioControlsService : MediaSessionService() {
-         val sessionPlayer = MetadataInjectingPlayer(resolveSessionPlayer(player, options)).apply {
+@@ -371,7 +498,14 @@ class AudioControlsService : MediaSessionService() {
            updateMetadata(metadata)
          }
-+        // The player's basic session has to go first: released after this one is
-+        // built, it takes Android's "media button session" with it (it was the
-+        // same app's playing session), and headset buttons then reach nobody
-+        // until the audio stops and starts again.
-+        player.mediaSession.release()
          val session = MediaSession.Builder(context, sessionPlayer)
 -          .setCallback(AudioMediaSessionCallback())
 +          .setBitmapLoader(PreloadingBitmapLoader(context))
@@ -1476,12 +1470,8 @@ index 196a5d57f887c2667a88543bd2f6a80044a044f2..a60b48693516811972425afe74ecfdec
 +          )
            .build()
  
--        // Replace the basic media session with a session connected to our playback service.
--        player.mediaSession.release()
-         player.mediaSession = session
- 
-         addSession(session)
-@@ -407,7 +544,10 @@ class AudioControlsService : MediaSessionService() {
+         // Replace the basic media session with a session connected to our playback service.
+@@ -407,7 +541,10 @@ class AudioControlsService : MediaSessionService() {
          currentArtwork = bitmap
          postOrStartForegroundNotification(startInForeground = false)
        }
@@ -1493,15 +1483,9 @@ index 196a5d57f887c2667a88543bd2f6a80044a044f2..a60b48693516811972425afe74ecfdec
    }
  
    private fun clearSessionInternal() {
-@@ -451,11 +591,22 @@ class AudioControlsService : MediaSessionService() {
-         val sessionPlayer = MetadataInjectingPlayer(resolveSessionPlayer(player, options)).apply {
+@@ -452,7 +589,14 @@ class AudioControlsService : MediaSessionService() {
            updateMetadata(metadata)
          }
-+        // The player's basic session has to go first: released after this one is
-+        // built, it takes Android's "media button session" with it (it was the
-+        // same app's playing session), and headset buttons then reach nobody
-+        // until the audio stops and starts again.
-+        player.mediaSession.release()
          val session = MediaSession.Builder(context, sessionPlayer)
 -          .setCallback(AudioMediaSessionCallback())
 +          .setBitmapLoader(PreloadingBitmapLoader(context))
@@ -1514,11 +1498,8 @@ index 196a5d57f887c2667a88543bd2f6a80044a044f2..a60b48693516811972425afe74ecfdec
 +          )
            .build()
  
--        player.mediaSession.release()
-         player.mediaSession = session
- 
-         addSession(session)
-@@ -472,7 +623,7 @@ class AudioControlsService : MediaSessionService() {
+         player.mediaSession.release()
+@@ -472,7 +616,7 @@ class AudioControlsService : MediaSessionService() {
            currentArtwork = bitmap
            postOrStartForegroundNotification(startInForeground = false)
          }
@@ -1527,7 +1508,7 @@ index 196a5d57f887c2667a88543bd2f6a80044a044f2..a60b48693516811972425afe74ecfdec
      } else {
        setActivePlayerInternal(player, metadata, options)
      }
-@@ -482,6 +633,14 @@ class AudioControlsService : MediaSessionService() {
+@@ -482,6 +626,14 @@ class AudioControlsService : MediaSessionService() {
      clearSessionInternal()
    }
  
@@ -1542,7 +1523,7 @@ index 196a5d57f887c2667a88543bd2f6a80044a044f2..a60b48693516811972425afe74ecfdec
    private fun loadArtworkFromUrl(url: URL, callback: (Bitmap?) -> Unit) {
      if (url != currentArtworkUrl) {
        currentArtworkUrl = url
-@@ -489,7 +648,13 @@ class AudioControlsService : MediaSessionService() {
+@@ -489,7 +641,13 @@ class AudioControlsService : MediaSessionService() {
  
        artworkLoadJob = scope.launch {
          try {
@@ -1557,7 +1538,7 @@ index 196a5d57f887c2667a88543bd2f6a80044a044f2..a60b48693516811972425afe74ecfdec
            val bitmap = BitmapFactory.decodeStream(inputStream)
  
            if (isActive) {
-@@ -558,6 +723,9 @@ class AudioControlsService : MediaSessionService() {
+@@ -558,6 +716,9 @@ class AudioControlsService : MediaSessionService() {
  
      const val ACTION_SEEK_FORWARD = "expo.modules.audio.action.SEEK_FORWARD"
      const val ACTION_SEEK_BACKWARD = "expo.modules.audio.action.SEEK_BACKWARD"
