@@ -8,6 +8,7 @@
  *
  * Started by shims/entry.ts.
  */
+import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
@@ -195,6 +196,8 @@ if (isDesktop) {
     clearInterval(wait);
     installSongPopup();
   }, 500);
+  // Tells the shell that the window is not blank (desktop.rs, watch_page).
+  void invoke('page_ready');
   void listen<MediaCommand>('media-command', (e) => run(e.payload));
   // Capture phase: the focused button of the UI would otherwise take Space.
   window.addEventListener('keydown', onKey, true);

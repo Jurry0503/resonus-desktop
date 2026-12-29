@@ -370,6 +370,50 @@ pub fn after_window_built(app: &AppHandle) {
     }
 }
 
+// ── A window that stayed blank ──────────────────────────────────────────────
+
+/// Set once the page's script has run.
+static PAGE_READY: AtomicBool = AtomicBool::new(false);
+
+#[tauri::command]
+pub fn page_ready() {
+    PAGE_READY.store(true, Ordering::Relaxed);
+}
+
+/// Now and then WebKitGTK leaves the window white: the page never loaded, or its
+/// web process died. Only a new start helped, so load it again by itself.
+pub fn watch_page(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else { return };
+    #[cfg(target_os = "linux")]
+    let _ = window.with_webview(|webview| {
+        use webkit2gtk::WebViewExt;
+        let last = std::cell::Cell::new(None::<Instant>);
+        webview.inner().connect_web_process_terminated(move |page, why| {
+            eprintln!("The page's process ended ({why:?})");
+            // Not again at once: a page that dies on every load would loop.
+            if last.get().is_none_or(|t| t.elapsed() > Duration::from_secs(60)) {
+                last.set(Some(Instant::now()));
+                page.reload();
+            }
+        });
+    });
+    // Under `tauri dev` the first bundle may take minutes.
+    if cfg!(debug_assertions) {
+        return;
+    }
+    std::thread::spawn(move || {
+        // Twice at most, the second time with more patience for a slow machine.
+        for seconds in [10, 30] {
+            std::thread::sleep(Duration::from_secs(seconds));
+            if PAGE_READY.load(Ordering::Relaxed) {
+                return;
+            }
+            eprintln!("The page did not load in {seconds} s, loading it again");
+            let _ = window.reload();
+        }
+    });
+}
+
 // ── Tray ────────────────────────────────────────────────────────────────────
 
 pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {

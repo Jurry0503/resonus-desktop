@@ -102,7 +102,8 @@ pub fn run() {
             castout::cast_sync_queue,
             castout::cast_cmd,
             castout::cast_get_volume,
-            castout::cast_set_play_mode
+            castout::cast_set_play_mode,
+            desktop::page_ready
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {
@@ -166,6 +167,7 @@ pub fn run() {
             window.build()?;
             desktop::setup_tray(app.handle())?;
             desktop::after_window_built(app.handle());
+            desktop::watch_page(app.handle());
             app.manage(discord::Discord::start(app.handle().clone()));
             desktop::start(app.handle());
             Ok(())
