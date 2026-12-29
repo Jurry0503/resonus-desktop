@@ -41,6 +41,8 @@ tauri-plugin-single-instance = "2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 zbus = "5"
+# The same one Tauri uses, to hear of a dead web process.
+webkit2gtk = "3"
 
 [target.'cfg(windows)'.dependencies]
 notify-rust = "4"
