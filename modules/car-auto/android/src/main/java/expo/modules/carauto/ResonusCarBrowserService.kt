@@ -169,14 +169,16 @@ class ResonusCarBrowserService : MediaLibraryService() {
     override fun onConnect(
       session: MediaSession,
       controller: MediaSession.ControllerInfo,
-    ): MediaSession.ConnectionResult =
-      MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-        .setAvailableSessionCommands(
-          MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
-            .add(SessionCommand(FAVORITE_COMMAND, Bundle.EMPTY))
-            .build(),
-        )
+    ): MediaSession.ConnectionResult {
+      val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
+        .add(SessionCommand(FAVORITE_COMMAND, Bundle.EMPTY))
+      if (controller.packageName == SleepCommands.PACKAGE) {
+        SleepCommands.ALL.forEach { commands.add(SessionCommand(it, Bundle.EMPTY)) }
+      }
+      return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+        .setAvailableSessionCommands(commands.build())
         .build()
+    }
 
     override fun onCustomCommand(
       session: MediaSession,
@@ -187,6 +189,9 @@ class ResonusCarBrowserService : MediaLibraryService() {
       if (customCommand.customAction == FAVORITE_COMMAND) {
         CarAutoModule.instance?.emitTransport("favorite", null)
         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+      }
+      if (customCommand.customAction in SleepCommands.ALL && controller.packageName == SleepCommands.PACKAGE) {
+        return Futures.immediateFuture(SleepCommands.handle(customCommand.customAction, args))
       }
       return super.onCustomCommand(session, controller, customCommand, args)
     }

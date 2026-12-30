@@ -321,6 +321,15 @@ export function CarAutoSync() {
         case 'favorite':
           void toggleFavorite(currentSong(store));
           break;
+        case 'sleepStop':
+          store.sleepStop(e.value);
+          break;
+        case 'sleepCancel':
+          store.cancelSleepTimer();
+          break;
+        case 'sleepPlay':
+          void handleBrowsePlay(e.value, undefined, { shuffled: true });
+          break;
         case 'repeat': {
           // The store cycles off→all→one; advance until the target is reached.
           for (let i = 0; i < 3 && usePlayerStore.getState().repeat !== e.value; i++) {

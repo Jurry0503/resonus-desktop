@@ -532,7 +532,11 @@ function sourceOf(collectionId: string | undefined): [string, string] | [] {
  * collection starting from the tapped one; if it's an album/playlist/artist/favorites,
  * plays everything.
  */
-export async function handleBrowsePlay(mediaId: string, parentId?: string): Promise<void> {
+export async function handleBrowsePlay(
+  mediaId: string,
+  parentId?: string,
+  opts?: { shuffled?: boolean },
+): Promise<void> {
   const store = usePlayerStore.getState();
 
   // Asked for only now, which is the point of it: a shelf of random albums
@@ -595,6 +599,6 @@ export async function handleBrowsePlay(mediaId: string, parentId?: string): Prom
   }
   if (songs.length > 0) {
     const [name, href] = sourceOf(mediaId);
-    await store.playQueue(songs, 0, name, href);
+    await store.playQueue(songs, 0, name, href, opts);
   }
 }

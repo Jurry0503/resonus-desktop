@@ -25,6 +25,7 @@ internal object CarPlaybackMirror {
   private var repeatMode = Player.REPEAT_MODE_OFF
   private var favorite: Boolean? = null
   private var favoriteLabel: String? = null
+  val sleepLog = SleepLog()
 
   private fun runOnMain(block: () -> Unit) {
     if (Looper.myLooper() == Looper.getMainLooper()) block() else mainHandler.post(block)
@@ -81,6 +82,9 @@ internal object CarPlaybackMirror {
     repeatMode = repeat
     favorite = isFavorite
     favoriteLabel = label
+    nowPlaying?.let {
+      sleepLog.update(it.id, it.title.orEmpty(), it.artist.orEmpty(), playing, positionMs, System.currentTimeMillis())
+    }
     player?.applyPlaybackState(playing, positionMs, shuffle, repeatMode)
     player?.applyFavorite(favorite, favoriteLabel)
   }

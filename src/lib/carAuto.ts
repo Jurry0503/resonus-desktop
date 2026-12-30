@@ -74,7 +74,11 @@ export type TransportEvent =
   | { action: 'seek'; value: number } // ms
   | { action: 'seekToIndex'; value: number }
   | { action: 'shuffle'; value: number } // 1/0
-  | { action: 'repeat'; value: 'off' | 'all' | 'one' };
+  | { action: 'repeat'; value: 'off' | 'all' | 'one' }
+  // From the sleep app (see `SleepCommands` in the native module).
+  | { action: 'sleepStop'; value: number } // seconds to fade out before pausing
+  | { action: 'sleepCancel' }
+  | { action: 'sleepPlay'; value: string }; // "playlist:<id>"
 
 export interface PlayEvent {
   mediaId: string;
