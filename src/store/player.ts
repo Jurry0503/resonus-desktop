@@ -4359,6 +4359,8 @@ export interface PlayerState {
   toggleShuffle: () => void;
   cycleRepeat: () => void;
   setSleepTimer: (minutes: number) => void;
+  /** Fades out over `seconds` and pauses: the sleep app, once you're asleep. */
+  sleepStop: (seconds: number) => void;
   /** Pause once `songs` more songs have played, this one included (1 = at the
    *  end of this one). */
   setSleepAtSongEnd: (songs?: number) => void;
@@ -5371,6 +5373,16 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     armSleepFade(minutes * 60_000);
     if (remoteKind() === 'upnp') void upnpSetSleepTimer(minutes * 60);
     set({ sleepEndsAt: Date.now() + minutes * 60_000, sleepAtSongEnd: false, sleepSongsLeft: 0 });
+  },
+
+  sleepStop: (seconds) => {
+    if (!get().isPlaying) return;
+    const ms = Math.min(150, Math.max(1, seconds)) * 1000;
+    if (sleepTimeout) clearTimeout(sleepTimeout);
+    sleepTimeout = setTimeout(fireSleepTimer, ms);
+    // The whole time is the fade, unlike the timer's last half minute.
+    startSleepFade(ms);
+    set({ sleepEndsAt: Date.now() + ms, sleepAtSongEnd: false, sleepSongsLeft: 0 });
   },
 
   setSleepAtSongEnd: (songs = 1) => {

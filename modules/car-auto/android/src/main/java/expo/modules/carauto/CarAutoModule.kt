@@ -126,6 +126,8 @@ class CarAutoModule : Module() {
 
   companion object {
     @Volatile private var browseReady = false
+    /** JS is listening for transport events. */
+    val ready: Boolean get() = browseReady
     @Volatile var instance: CarAutoModule? = null
       private set
   }
